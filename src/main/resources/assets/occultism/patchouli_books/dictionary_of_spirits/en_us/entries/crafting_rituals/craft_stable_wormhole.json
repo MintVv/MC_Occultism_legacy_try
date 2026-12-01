@@ -13,12 +13,12 @@
     {
       "type": "text",
       "title": "",
-      "text": "The stable wormhole allows access to a dimensional matrix from a remote destination.$(br2)Shift-click a $(item)Dimensional Storage Actuator$() to link it, then place the wormhole in the world to use it as a remote access point.$()"
+      "text": "Sneak-right-click a $(item)Dimensional Storage Actuator$() with the wormhole item to link it, then place the wormhole to use it as a remote access point. You must stay near the placed wormhole, and both it and the linked controller must be in loaded chunks. $()"
     },
     {
       "type": "text",
       "title": "",
-      "text": "$(br)"
+      "text": "The controller may be in another dimension.$(br)"
     },
     {
       "type": "occultism:ritual",

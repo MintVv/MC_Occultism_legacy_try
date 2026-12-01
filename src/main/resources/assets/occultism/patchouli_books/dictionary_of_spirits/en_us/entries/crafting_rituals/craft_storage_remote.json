@@ -13,7 +13,12 @@
     {
       "type": "text",
       "title": "",
-      "text": "The $(item)Storage Accessor$() can be linked to a $(item)Dimensional Storage Actuator$() by shift-clicking.$(br) The $(#AA00AA)Djinni$() bound to the accessor will then be able to$(br) access items from the actuator even from across dimensions.$(br)"
+      "text": "Sneak-right-click a $(item)Dimensional Storage Actuator$() with the $(item)Storage Accessor$() to link it. Right-click with the accessor to open the linked controller, even across dimensions, as long as the controller's chunk is loaded. Keep the same accessor in its $()"
+    },
+    {
+      "type": "text",
+      "title": "",
+      "text": "opening slot. Its crafting grid and order slot are saved on the item.$(br)"
     },
     {
       "type": "occultism:ritual",

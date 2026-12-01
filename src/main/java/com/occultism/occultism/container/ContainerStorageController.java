@@ -12,6 +12,7 @@ import com.occultism.occultism.tileentity.StorageVirtualEntry;
 import com.occultism.occultism.tileentity.TileEntityStorageController;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.entity.player.InventoryPlayer;
+import net.minecraft.inventory.ClickType;
 import net.minecraft.inventory.Container;
 import net.minecraft.inventory.InventoryCrafting;
 import net.minecraft.inventory.InventoryCraftResult;
@@ -52,6 +53,7 @@ public class ContainerStorageController extends Container {
     private final boolean remoteAccess;
     private final boolean remoteItemAccess;
     private final int remoteSlot;
+    private final ItemStack openedStorageRemote;
     private final TileEntityStableWormhole stableWormhole;
     private final int storageSize;
     private int storageRows;
@@ -69,6 +71,7 @@ public class ContainerStorageController extends Container {
     private final InventoryBasic orderInventory;
     private IRecipe currentRecipe;
     private boolean recipeLocked;
+    private boolean closed;
 
     public ContainerStorageController(InventoryPlayer playerInventory, TileEntityStorageController storageController) {
         this(playerInventory, storageController, false);
@@ -98,7 +101,8 @@ public class ContainerStorageController extends Container {
         this.playerInventory = playerInventory;
         this.remoteAccess = remoteAccess;
         this.remoteItemAccess = remoteItemAccess;
-        this.remoteSlot = remoteSlot;
+        this.remoteSlot = remoteItemAccess && remoteSlot < 0 ? this.findStorageRemoteSlot() : remoteSlot;
+        this.openedStorageRemote = this.getStorageRemoteInSlot(this.remoteSlot);
         this.stableWormhole = stableWormhole;
         this.storageSize = storageController.getStorageSlotCount();
         this.craftMatrix = new InventoryCrafting(this, 3, 3);
@@ -161,7 +165,6 @@ public class ContainerStorageController extends Container {
             this.recipeLocked = false;
         }
         this.refreshStorageView();
-        this.syncOrderStackToController();
         this.updateCraftingResult();
     }
 
@@ -224,27 +227,27 @@ public class ContainerStorageController extends Container {
         return this.remoteSlot;
     }
 
-    /** Returns the exact Remote ItemStack used to open this terminal. */
+    /** Returns the opening Remote ItemStack only while it remains in its original slot. */
     public ItemStack getStorageRemote() {
-        if (!this.remoteItemAccess || this.playerInventory == null) {
+        return this.getStorageRemoteInSlot(this.remoteSlot) == this.openedStorageRemote
+                ? this.openedStorageRemote : ItemStack.EMPTY;
+    }
+
+    private int findStorageRemoteSlot() {
+        for (int slot = 0; slot < this.playerInventory.getSizeInventory(); slot++) {
+            if (!this.getStorageRemoteInSlot(slot).isEmpty()) {
+                return slot;
+            }
+        }
+        return -1;
+    }
+
+    private ItemStack getStorageRemoteInSlot(int slot) {
+        if (slot < 0 || slot >= this.playerInventory.getSizeInventory()) {
             return ItemStack.EMPTY;
         }
-        if (this.remoteSlot >= 0) {
-            if (this.remoteSlot >= this.playerInventory.getSizeInventory()) {
-                return ItemStack.EMPTY;
-            }
-            ItemStack selected = this.playerInventory.getStackInSlot(this.remoteSlot);
-            return selected != null && !selected.isEmpty()
-                    && selected.getItem() instanceof ItemStorageRemote ? selected : ItemStack.EMPTY;
-        }
-        for (int slot = 0; slot < this.playerInventory.getSizeInventory(); slot++) {
-            ItemStack candidate = this.playerInventory.getStackInSlot(slot);
-            if (candidate != null && !candidate.isEmpty()
-                    && candidate.getItem() instanceof ItemStorageRemote) {
-                return candidate;
-            }
-        }
-        return ItemStack.EMPTY;
+        ItemStack stack = this.playerInventory.getStackInSlot(slot);
+        return !stack.isEmpty() && stack.getItem() instanceof ItemStorageRemote ? stack : ItemStack.EMPTY;
     }
 
     public int getStorageSize() {
@@ -453,28 +456,33 @@ public class ContainerStorageController extends Container {
         }
     }
 
-    /** Mirrors the open container matrix into controller or Remote terminal state. */
-    private void syncCraftingMatrixToController() {
-        if (this.recipeLocked) {
-            return;
-        }
+    private List<ItemStack> copyCraftingMatrix() {
         List<ItemStack> matrix = new ArrayList<>(this.craftMatrix.getSizeInventory());
         for (int slot = 0; slot < this.craftMatrix.getSizeInventory(); slot++) {
-            ItemStack stack = this.craftMatrix.getStackInSlot(slot);
-            matrix.add(stack == null || stack.isEmpty() ? ItemStack.EMPTY : stack.copy());
+            matrix.add(this.craftMatrix.getStackInSlot(slot).copy());
+        }
+        return matrix;
+    }
+
+    /** Mirrors the open container matrix into controller or Remote terminal state. */
+    private void syncCraftingMatrixToController() {
+        if (this.recipeLocked || !this.canPersistTerminalState()) {
+            return;
         }
         if (this.remoteItemAccess) {
             ItemStack remote = this.getStorageRemote();
             if (!remote.isEmpty()) {
-                ItemStorageRemote.setCraftingMatrix(remote, matrix);
+                ItemStorageRemote.setCraftingMatrix(remote, this.copyCraftingMatrix());
                 this.playerInventory.markDirty();
             }
-            return;
+        } else {
+            this.storageController.setCraftingMatrix(this.copyCraftingMatrix());
         }
-        if (this.storageController == null) {
-            return;
-        }
-        this.storageController.setCraftingMatrix(matrix);
+    }
+
+    private boolean canPersistTerminalState() {
+        EntityPlayer player = this.playerInventory.player;
+        return !this.closed && (player == null ? this.storageController.getWorld() == null : this.canClickSlots(player));
     }
 
     public boolean hasClientStorageSnapshot() {
@@ -516,6 +524,9 @@ public class ContainerStorageController extends Container {
 
     /** Mirrors the order slot into persistent controller or Remote state after a click. */
     public void syncOrderStackToController() {
+        if (!this.canPersistTerminalState()) {
+            return;
+        }
         ItemStack order = this.orderInventory.getStackInSlot(0);
         if (this.remoteItemAccess) {
             ItemStack remote = this.getStorageRemote();
@@ -533,21 +544,16 @@ public class ContainerStorageController extends Container {
 
     /** Consumes an order after a managed-machine request is accepted. */
     public void consumeOrderStack() {
-        this.orderInventory.setInventorySlotContents(0, ItemStack.EMPTY);
-        if (this.remoteItemAccess) {
-            ItemStack remote = this.getStorageRemote();
-            if (!remote.isEmpty()) {
-                ItemStorageRemote.setOrderStack(remote, ItemStack.EMPTY);
-                this.playerInventory.markDirty();
-            }
-        } else {
-            this.storageController.clearOrderStack();
+        if (!this.canPersistTerminalState()) {
+            return;
         }
+        this.orderInventory.setInventorySlotContents(0, ItemStack.EMPTY);
+        this.syncOrderStackToController();
         this.detectAndSendChanges();
     }
 
     public void clearCraftingMatrixAndReturn(EntityPlayer player) {
-        if (player == null) {
+        if (!this.canInteractWith(player) || this.storageController.getWorld().isRemote) {
             return;
         }
         boolean oldLock = this.recipeLocked;
@@ -640,83 +646,35 @@ public class ContainerStorageController extends Container {
 
     /**
      * Packet handlers call this before accepting a setting update.  A direct
-     * controller GUI requires the normal 8-block interaction range.  Remote
-     * access requires a bound remote in the player's inventory or a nearby
+     * controller GUI requires the normal 8-block interaction range. Remote
+     * access requires the original bound item in its slot or the original nearby,
      * loaded stable wormhole bound to the same controller.
      */
     public boolean canUpdateStorageSettings(EntityPlayer playerIn) {
-        if (playerIn == null || !this.isStorageControllerLoaded()) {
-            return false;
-        }
-        if (!this.remoteAccess) {
-            return this.storageController.isUsableByPlayer(playerIn);
-        }
-        return this.isRemoteAccessValid(playerIn);
+        return this.canInteractWith(playerIn);
     }
 
     private boolean isRemoteAccessValid(EntityPlayer playerIn) {
-        // Remote links may outlive their target chunk.  Never allow a stale
-        // container to mutate a detached TileEntity while the link remains in
-        // the player's inventory or in a nearby wormhole.
-        if (!this.isStorageControllerLoaded() || playerIn == null) {
-            return false;
-        }
         if (this.remoteItemAccess) {
-            ItemStack selected = this.getStorageRemote();
-            if (selected.isEmpty()) {
-                return false;
-            }
-            if (this.remoteSlot >= 0) {
-                return ItemStorageRemote.isLinkedToController(selected, this.storageController.getWorld(),
-                        this.storageController.getPos());
-            }
+            return ItemStorageRemote.isLinkedToController(this.getStorageRemote(), this.storageController.getWorld(),
+                    this.storageController.getPos());
         }
-
-        if (this.stableWormhole != null) {
-            return this.isStableWormholeAccessValid(playerIn);
-        }
-
-        if (playerIn.inventory != null) {
-            for (int slot = 0; slot < playerIn.inventory.getSizeInventory(); slot++) {
-                ItemStack stack = playerIn.inventory.getStackInSlot(slot);
-                if (ItemStorageRemote.isLinkedToController(stack, this.storageController.getWorld(),
-                        this.storageController.getPos())) {
-                    return true;
-                }
-            }
-        }
-
-        if (playerIn.world == null) {
-            return false;
-        }
-        for (TileEntity tile : playerIn.world.loadedTileEntityList) {
-            if (!(tile instanceof TileEntityStableWormhole)) {
-                continue;
-            }
-            TileEntityStableWormhole wormhole = (TileEntityStableWormhole) tile;
-            BlockPos wormholePos = wormhole.getPos();
-            if (wormholePos != null && wormhole.isLinkedToController(this.storageController.getWorld(),
-                    this.storageController.getPos())
-                    && playerIn.getDistanceSq(wormholePos.getX() + 0.5D, wormholePos.getY() + 0.5D,
-                            wormholePos.getZ() + 0.5D) <= 64.0D) {
-                return true;
-            }
-        }
-        return false;
+        return this.isStableWormholeAccessValid(playerIn);
     }
 
     private boolean isStableWormholeAccessValid(EntityPlayer playerIn) {
-        if (this.stableWormhole == null || this.stableWormhole.isInvalid()
-                || this.stableWormhole.getWorld() == null || this.stableWormhole.getPos() == null
-                || this.stableWormhole.getWorld().getTileEntity(this.stableWormhole.getPos()) != this.stableWormhole
-                || !this.stableWormhole.isLinkedToController(this.storageController.getWorld(),
-                        this.storageController.getPos())) {
+        if (this.stableWormhole == null || this.stableWormhole.isInvalid() || playerIn.world == null
+                || this.stableWormhole.getWorld() != playerIn.world) {
             return false;
         }
         BlockPos wormholePos = this.stableWormhole.getPos();
-        return playerIn.world == this.stableWormhole.getWorld()
+        return wormholePos != null
                 && playerIn.getDistanceSq(wormholePos.getX() + 0.5D, wormholePos.getY() + 0.5D,
-                        wormholePos.getZ() + 0.5D) <= 64.0D;
+                        wormholePos.getZ() + 0.5D) <= 64.0D
+                && playerIn.world.isBlockLoaded(wormholePos)
+                && playerIn.world.getTileEntity(wormholePos) == this.stableWormhole
+                && this.stableWormhole.isLinkedToController(this.storageController.getWorld(),
+                        this.storageController.getPos());
     }
 
     /**
@@ -737,50 +695,59 @@ public class ContainerStorageController extends Container {
 
     @Override
     public boolean canInteractWith(EntityPlayer playerIn) {
-        if (!this.isStorageControllerLoaded()) {
+        if (this.closed || playerIn == null || playerIn != this.playerInventory.player
+                || !this.isStorageControllerLoaded()) {
             return false;
         }
         if (this.remoteAccess) {
             return this.isRemoteAccessValid(playerIn);
         }
-        return this.storageController.isUsableByPlayer(playerIn);
+        return playerIn.world == this.storageController.getWorld() && this.storageController.isUsableByPlayer(playerIn);
+    }
+
+    private boolean canClickSlots(EntityPlayer player) {
+        return !this.closed && player != null && player == this.playerInventory.player && player.world != null
+                && (player.world.isRemote || this.canInteractWith(player));
     }
 
     @Override
     public void onContainerClosed(EntityPlayer playerIn) {
-        if (this.storageController.getWorld() != null && !this.storageController.getWorld().isRemote) {
-            if (this.remoteItemAccess) {
-                // Remote state belongs to the item and survives reopening.  The
-                // locked slot prevents the backing stack from being swapped
-                // while the window is active.
-                this.syncCraftingMatrixToController();
-                this.syncOrderStackToController();
-            } else {
-                this.syncOrderStackToController();
-                // Matrix stacks are returned below.  Clear the terminal copy first so
-                // a subsequent open cannot count or display the returned items twice.
-                this.storageController.clearCraftingMatrix();
-                for (int i = 0; i < this.craftMatrix.getSizeInventory(); i++) {
-                    ItemStack stack = this.craftMatrix.getStackInSlot(i);
-                    if (!stack.isEmpty()) {
-                        this.returnStackSafely(playerIn, stack.copy());
-                        this.craftMatrix.setInventorySlotContents(i, ItemStack.EMPTY);
-                    }
-                }
+        if (this.closed || playerIn == null || playerIn != this.playerInventory.player) {
+            return;
+        }
+        this.closed = true;
+        if (!this.remoteItemAccess && this.isStorageControllerLoaded() && !this.storageController.getWorld().isRemote) {
+            List<ItemStack> matrix = this.storageController.getCraftingMatrix();
+            this.storageController.clearCraftingMatrix();
+            for (ItemStack stack : matrix) {
+                this.returnStackSafely(playerIn, stack);
             }
         }
+        this.craftMatrix.clear();
+        this.craftResult.clear();
+        this.orderInventory.clear();
         super.onContainerClosed(playerIn);
     }
 
     @Override
-    public ItemStack slotClick(int slotId, int dragType, net.minecraft.inventory.ClickType clickTypeIn,
-            EntityPlayer player) {
-        if (slotId >= 0 && slotId < this.inventorySlots.size()
-                && this.inventorySlots.get(slotId) instanceof LockedRemoteSlot) {
+    public ItemStack slotClick(int slotId, int dragType, ClickType clickTypeIn, EntityPlayer player) {
+        if (!this.canClickSlots(player)
+                || (slotId >= 0 && slotId < this.inventorySlots.size()
+                        && this.inventorySlots.get(slotId) instanceof LockedRemoteSlot)
+                || (this.remoteSlot >= 0 && clickTypeIn == ClickType.SWAP && dragType == this.remoteSlot)) {
             return ItemStack.EMPTY;
         }
+        List<ItemStack> matrixBefore = this.copyCraftingMatrix();
+        ItemStack orderBefore = this.getOrderStack();
         ItemStack result = super.slotClick(slotId, dragType, clickTypeIn, player);
-        if (slotId == 10) {
+        for (int slot = 0; slot < matrixBefore.size(); slot++) {
+            if (!ItemStack.areItemStacksEqual(matrixBefore.get(slot), this.craftMatrix.getStackInSlot(slot))) {
+                this.syncCraftingMatrixToController();
+                this.updateCraftingResult();
+                break;
+            }
+        }
+        if (!ItemStack.areItemStacksEqual(orderBefore, this.orderInventory.getStackInSlot(0))) {
             this.syncOrderStackToController();
         }
         return result;
@@ -788,8 +755,7 @@ public class ContainerStorageController extends Container {
 
     @Override
     public ItemStack transferStackInSlot(EntityPlayer playerIn, int index) {
-        ItemStack original = ItemStack.EMPTY;
-        if (index < 0 || index >= this.inventorySlots.size()) {
+        if (!this.canClickSlots(playerIn) || index < 0 || index >= this.inventorySlots.size()) {
             return ItemStack.EMPTY;
         }
         Slot slot = this.inventorySlots.get(index);
@@ -799,7 +765,7 @@ public class ContainerStorageController extends Container {
         }
 
         ItemStack stack = slot.getStack();
-        original = stack.copy();
+        ItemStack original = stack.copy();
 
         if (index == 0) {
             // Shift-clicking the result crafts as many batches as fit in the

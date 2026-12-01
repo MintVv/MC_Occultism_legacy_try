@@ -104,7 +104,7 @@ class PortedResourceContractTest {
         String wormhole = readUtf8(Paths.get("src", "main", "java", "com", "occultism", "occultism", "block",
                 "BlockStableWormhole.java"));
         String gui = readUtf8(Paths.get("src", "main", "java", "com", "occultism", "occultism", "gui",
-                "ModGuiHandler.java"));
+                "ModGuiHandler.java")).replace("\r\n", "\n");
 
         assertTrue(remote.contains("DimensionManager.getWorld(dimension)"));
         assertTrue(remote.contains("playerIn.openGui(Occultism.INSTANCE, ModGuiHandler.STORAGE_REMOTE, worldIn"));
@@ -122,7 +122,7 @@ class PortedResourceContractTest {
                 "ContainerStorageController.java"));
         assertTrue(container.contains("if (this.remoteAccess)"));
         assertTrue(container.contains("return this.isRemoteAccessValid(playerIn);"));
-        assertTrue(container.contains("return this.storageController.isUsableByPlayer(playerIn);"));
+        assertTrue(container.contains("playerIn.world == this.storageController.getWorld() && this.storageController.isUsableByPlayer(playerIn)"));
         assertTrue(container.contains("ItemStorageRemote.isLinkedToController"));
     }
 
