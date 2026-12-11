@@ -31,7 +31,7 @@
     {
       "type": "text",
       "title": "",
-      "text": "$(item)灵火$()的主要作用是将$(item)diamond$()转化为$(item)魔灵同调宝石$()，获取如$(item)异界石$()和$(item)异界树苗$()等的基础材料以及净化含杂粉笔。$(br)",
+      "text": "$(item)灵火$()的主要作用是将$(item)diamond$()转化为$(item)魔灵同调宝石$()，获取如$(item)异界石$()和$(item)异界树苗$()等的基础材料以及净化含杂粉笔。$(br)也可在灵火或已点燃的灵火营火正上方用$(l:getting_started/ritual_prep_bowl)正放的供品碗$(/l)逐件转化。",
       "anchor": "main_uses"
     },
     {

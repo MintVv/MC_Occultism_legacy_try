@@ -83,40 +83,30 @@
     {
       "type": "text",
       "title": "Automatic Rituals",
-      "text": "Instead of right-clicking the golden ritual bowl with the final ingredient, you can also use a Hopper or any type of pipe to insert the item into the bowl. The ritual will start automatically.$(br)Note that any rituals that summon tamed animals or $()",
+      "text": "After laying out the pentacle, use hoppers or item pipes to fill upright or wall-mounted offering bowls. Each empty bowl accepts one item; equipment can also take it back out. Keep extraction away from the offerings if the ritual needs them.$()",
       "anchor": "automation"
     },
     {
       "type": "text",
       "title": "Automatic Rituals",
-      "text": "familiars will summon them untamed instead.$(br)"
+      "text": "$(br)Feed the central bowl separately: it takes one activation item only when a matching ritual can start. A busy bowl refuses another item. Automated summons have no casting player; sacrifices and item-use steps are still required."
     },
     {
       "type": "text",
       "title": "Don't let my items drop",
-      "text": "If you want to hold crafted items instead of dropping them into the world, place a sacrificial bowl facing down above the golden one.$(br)This works up to three blocks higher and can also be used with a copper or silver sacrificial bowl.$()",
+      "text": "Place an offering bowl against the underside of a block, 1–3 blocks directly above the golden bowl. The lowest empty inverted bowl catches the result; if none is free, real items drop normally. Extract with a hopper or pipe.",
       "anchor": "upside_down_bowl"
     },
     {
-      "type": "text",
-      "title": "Don't let my items drop",
-      "text": "$(br)"
-    },
-    {
       "type": "spotlight",
-      "item": "occultism:spirit_fire",
+      "item": "occultism:flame_of_automation",
       "text": "",
       "anchor": "automation_flame"
     },
     {
       "type": "text",
       "title": "",
-      "text": "The setup of upside-down bowl, also produce $(item)Spiritfire$() when the ritual don't has an item as output.$(br)For example, this can be used to automate spirit summoning and possessing, as a return to your system (it will come with the NBT of the ritual $()"
-    },
-    {
-      "type": "text",
-      "title": "",
-      "text": "performed).$(br)"
+      "text": "A successful summon or resurrection offers a $(item)Flame of Automation$() marked with the ritual ID. A linked calling book is delivered first. If no empty bowl remains, no flame drops."
     },
     {
       "type": "text",

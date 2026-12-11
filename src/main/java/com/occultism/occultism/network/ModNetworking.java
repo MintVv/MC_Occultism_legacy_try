@@ -60,6 +60,7 @@ public final class ModNetworking {
                 id++, Side.CLIENT);
         CHANNEL.registerMessage(MessageSetRecipeByID.Handler.class, MessageSetRecipeByID.class,
                 id++, Side.SERVER);
+        CHANNEL.registerMessage(MessageSatchelPreview.Handler.class, MessageSatchelPreview.class, id++, Side.SERVER);
     }
 
     /** Sends a storage-terminal setting update from a client GUI. */

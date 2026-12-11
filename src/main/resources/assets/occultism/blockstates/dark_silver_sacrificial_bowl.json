@@ -1,7 +1,10 @@
 {
   "variants": {
-    "normal": {
-      "model": "occultism:dark_silver_sacrificial_bowl"
-    }
+    "facing=up": { "model": "occultism:dark_silver_sacrificial_bowl" },
+    "facing=down": { "model": "occultism:dark_silver_sacrificial_bowl", "x": 180 },
+    "facing=north": { "model": "occultism:dark_silver_sacrificial_bowl", "x": 90 },
+    "facing=east": { "model": "occultism:dark_silver_sacrificial_bowl", "x": 90, "y": 90 },
+    "facing=south": { "model": "occultism:dark_silver_sacrificial_bowl", "x": 90, "y": 180 },
+    "facing=west": { "model": "occultism:dark_silver_sacrificial_bowl", "x": 90, "y": 270 }
   }
 }

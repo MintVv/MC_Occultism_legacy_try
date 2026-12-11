@@ -46,7 +46,6 @@ ALIASES = {
     "minecraft:dune_armor_trim_smithing_template": "minecraft:gold_ingot",
     "occultism:dictionary_of_spirits_icon": "occultism:dictionary_of_spirits",
     "occultism:candle_white": "occultism:large_candle",
-    "occultism:flame_of_automation": "occultism:spirit_fire",
     "occultism:mysterious_egg_icon": "minecraft:egg",
     "occultism:spawn_egg/wondering_trader": "minecraft:emerald",
     "theurgy:list_filter": "occultism:book_of_calling_foliot_transport_items",

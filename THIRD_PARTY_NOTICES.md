@@ -35,6 +35,8 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
+The `flame_of_automation.png` item sprite is copied from Occultism 1.21.1 / 1.224.5 (commit `4877cde`).
+
 The storage-terminal recipe-ID transfer and 3x3 ingredient layout are adapted
 from the pinned upstream `MessageSetRecipeByID` and storage recipe-transfer
 implementation, which also credit MrRiegel and Sam Bassett.

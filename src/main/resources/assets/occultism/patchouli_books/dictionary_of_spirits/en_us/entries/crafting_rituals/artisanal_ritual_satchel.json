@@ -39,18 +39,13 @@
     {
       "type": "text",
       "title": "About",
-      "text": "A ritual satchel can hold items needed to create pentacles for rituals.$(br)An item with durability will be used until only 1 durability remains, which will stop the glint effect.$(br)Other items cannot be placed in the satchel.$()",
+      "text": "A ritual satchel can hold items needed to create pentacles for rituals.$(br)Chalk is used until one durability remains. Unrelated items are ignored when building.$(br2)The satchel sets up an entire pentacle at once, if all necessary items $()",
       "anchor": "about"
     },
     {
       "type": "text",
       "title": "About",
-      "text": "$(br2)The satchel sets up an entire pentacle at once, if all necessary items are present in the satchel.$(br)It can also remove (intact) pentacles by $(#55FF55)Right-Clicking$() the $(item)Golden Sacrificial Bowl$() and store all blocks $()"
-    },
-    {
-      "type": "text",
-      "title": "About",
-      "text": "back in the satchel.$(br)"
+      "text": "are present in the satchel.$(br)It can also remove (intact) pentacles by $(#55FF55)Right-Clicking$() the $(item)Golden Sacrificial Bowl$() and store all blocks back in the satchel.$(br)"
     },
     {
       "type": "text",
@@ -61,12 +56,12 @@
     {
       "type": "text",
       "title": "Usage (Drawing)",
-      "text": "with this book to anchor the preview pentacle in the spot where you want to set it up.$(br)4. $(#55FF55)Right-Click$() with the satchel on a previewed chalk mark or block to automatically place all previewed blocks, since have the materials inside.$()"
+      "text": "with this book to anchor the preview pentacle in the spot where you want to set it up.$(br)4. $(#55FF55)Right-Click$() the top face of the floor under a projected cell with the satchel in your main hand to fill available empty cells. Restock the bag and click $()"
     },
     {
       "type": "text",
       "title": "Usage (Drawing)",
-      "text": "$(br)"
+      "text": "again to finish.$(br)"
     },
     {
       "type": "text",
@@ -82,7 +77,7 @@
     {
       "type": "text",
       "title": "Chalk Brush",
-      "text": "The ritual satchel can also store your $(item)Chalk Brush$().$(br)The stored brush will be selected and used automatically when you $(#55FF55)Right-Click$() on chalk glyphs.$(br)",
+      "text": "To erase an individual mark, hold the $(item)Chalk Brush$() yourself. Building with a satchel never replaces an existing mark.",
       "anchor": "brush"
     }
   ]

@@ -84,6 +84,24 @@ public final class PentaclePreview {
         return true;
     }
 
+    public static boolean requestBuild(BlockPos target) {
+        if (!isShowing() || !MultiblockVisualizationHandler.isAnchored()) {
+            return false;
+        }
+        Multiblock block = MultiblockVisualizationHandler.getMultiblock();
+        if (!(block instanceof PentacleMultiblock pentacle)) {
+            return false;
+        }
+        PentacleDefinition definition = pentacle.getDefinition();
+        BlockPos center = MultiblockVisualizationHandler.getStartPos().add(definition.getCenterX(), 0, definition.getCenterZ());
+        if (!com.occultism.occultism.item.ItemSatchel.isPatternTarget(definition, center, target)) {
+            return false;
+        }
+        com.occultism.occultism.network.ModNetworking.CHANNEL.sendToServer(
+                new com.occultism.occultism.network.MessageSatchelPreview(definition, center, target));
+        return true;
+    }
+
     /** True when the client currently has a projection running, so a second click does not stack. */
     public static boolean isShowing() {
         return Loader.isModLoaded("patchouli") && MultiblockVisualizationHandler.hasMultiblock;

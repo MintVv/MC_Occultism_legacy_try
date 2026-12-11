@@ -1,7 +1,10 @@
 {
   "variants": {
-    "normal": {
-      "model": "occultism:copper_sacrificial_bowl"
-    }
+    "facing=up": { "model": "occultism:copper_sacrificial_bowl" },
+    "facing=down": { "model": "occultism:copper_sacrificial_bowl", "x": 180 },
+    "facing=north": { "model": "occultism:copper_sacrificial_bowl", "x": 90 },
+    "facing=east": { "model": "occultism:copper_sacrificial_bowl", "x": 90, "y": 90 },
+    "facing=south": { "model": "occultism:copper_sacrificial_bowl", "x": 90, "y": 180 },
+    "facing=west": { "model": "occultism:copper_sacrificial_bowl", "x": 90, "y": 270 }
   }
 }

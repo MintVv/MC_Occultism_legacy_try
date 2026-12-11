@@ -1,11 +1,23 @@
 package com.occultism.occultism.tileentity;
 
 import java.util.UUID;
+import javax.annotation.Nullable;
+
+import com.occultism.occultism.block.BlockGoldenSacrificialBowl;
+import com.occultism.occultism.block.BlockSacrificialBowl;
+import com.occultism.occultism.block.BlockSpiritCampfire;
+import com.occultism.occultism.block.BlockSpiritFire;
+import net.minecraft.block.state.IBlockState;
+import net.minecraft.util.EnumFacing;
+import net.minecraftforge.common.capabilities.Capability;
+import net.minecraftforge.items.CapabilityItemHandler;
+import net.minecraftforge.items.IItemHandler;
 
 import com.occultism.occultism.ritual.RitualDefinition;
 import com.occultism.occultism.ritual.RitualEntityToSummon;
 import com.occultism.occultism.ritual.RitualIngredient;
 import com.occultism.occultism.ritual.PentacleDetector;
+import com.occultism.occultism.ritual.SpiritFireRecipeRegistry;
 import com.occultism.occultism.entity.EntityBoundSpirit;
 import com.occultism.occultism.entity.EntityFoliotJob;
 import com.occultism.occultism.entity.IFamiliar;
@@ -34,6 +46,7 @@ import net.minecraft.util.ITickable;
 import net.minecraft.util.SoundCategory;
 import net.minecraft.util.DamageSource;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.network.NetworkManager;
@@ -57,6 +70,140 @@ public class TileEntitySacrificialBowl extends TileEntity implements ITickable {
     private UUID castingPlayerId;
     private long lastChangeTime;
     private long lastClientParticleTick = Long.MIN_VALUE;
+    private IItemHandler output = new OutputInventory();
+    private IItemHandler offeringInventory = new OfferingInventory();
+
+    private final class OutputInventory implements IItemHandler {
+        public int getSlots() { return 1; }
+        public int getSlotLimit(int slot) { return 64; }
+        public ItemStack insertItem(int slot, ItemStack input, boolean simulate) { return input; }
+        public ItemStack getStackInSlot(int slot) {
+            return slot == 0 && installedHandler() == this ? stack.copy() : ItemStack.EMPTY;
+        }
+        public ItemStack extractItem(int slot, int amount, boolean simulate) {
+            return extractFromBowl(getStackInSlot(slot), amount, simulate);
+        }
+    }
+
+    private final class OfferingInventory implements IItemHandler {
+        public int getSlots() { return 1; }
+        public int getSlotLimit(int slot) { return 1; }
+        public ItemStack getStackInSlot(int slot) {
+            return slot == 0 && installedHandler() == this ? stack.copy() : ItemStack.EMPTY;
+        }
+        public ItemStack insertItem(int slot, ItemStack offered, boolean simulate) {
+            if (slot != 0 || offered.isEmpty() || installedHandler() != this || world.isRemote
+                    || isRitualActive() || !isEmpty()) {
+                return offered;
+            }
+            if (!simulate && !insertOffering(offered)) {
+                return offered;
+            }
+            ItemStack remainder = offered.copy();
+            remainder.shrink(1);
+            return remainder.isEmpty() ? ItemStack.EMPTY : remainder;
+        }
+        public ItemStack extractItem(int slot, int amount, boolean simulate) {
+            return extractFromBowl(getStackInSlot(slot), amount, simulate);
+        }
+    }
+
+    private ItemStack extractFromBowl(ItemStack remaining, int amount, boolean simulate) {
+        if (amount <= 0 || remaining.isEmpty() || this.world.isRemote || this.isRitualActive()) {
+            return ItemStack.EMPTY;
+        }
+        ItemStack taken = remaining.splitStack(Math.min(amount, remaining.getMaxStackSize()));
+        if (!simulate) {
+            this.setStack(remaining);
+        }
+        return taken;
+    }
+
+    private final IItemHandler activationInput = new IItemHandler() {
+        public int getSlots() { return 1; }
+        public int getSlotLimit(int slot) { return 1; }
+        public ItemStack getStackInSlot(int slot) {
+            return slot == 0 && installedHandler() == this ? stack.copy() : ItemStack.EMPTY;
+        }
+        public ItemStack extractItem(int slot, int amount, boolean simulate) { return ItemStack.EMPTY; }
+        public ItemStack insertItem(int slot, ItemStack offered, boolean simulate) {
+            if (slot != 0 || installedHandler() != this || world.isRemote) {
+                return offered;
+            }
+            BlockGoldenSacrificialBowl center = (BlockGoldenSacrificialBowl) world.getBlockState(pos).getBlock();
+            if (!center.activateFromAutomation(TileEntitySacrificialBowl.this, offered, simulate)) {
+                return offered;
+            }
+            ItemStack remainder = offered.copy();
+            remainder.shrink(1);
+            return remainder.isEmpty() ? ItemStack.EMPTY : remainder;
+        }
+    };
+
+    @Override
+    public void invalidate() {
+        super.invalidate();
+        this.refreshOfferingHandlers();
+    }
+
+    @Override
+    public void onChunkUnload() {
+        super.onChunkUnload();
+        this.refreshOfferingHandlers();
+    }
+
+    @Override
+    public boolean shouldRefresh(net.minecraft.world.World world, BlockPos pos, IBlockState oldState, IBlockState newState) {
+        if (oldState != newState && oldState.getBlock() instanceof BlockSacrificialBowl
+                && oldState.getBlock() == newState.getBlock()) {
+            this.refreshOfferingHandlers();
+            return false;
+        }
+        return super.shouldRefresh(world, pos, oldState, newState);
+    }
+
+    private void refreshOfferingHandlers() {
+        this.offeringInventory = new OfferingInventory();
+        this.output = new OutputInventory();
+    }
+
+    @Nullable
+    private IItemHandler installedHandler() {
+        if (this.world == null || this.isInvalid() || !this.world.isBlockLoaded(this.pos)
+                || this.world.getTileEntity(this.pos) != this) {
+            return null;
+        }
+        IBlockState state = this.world.getBlockState(this.pos);
+        if (state.getBlock() instanceof BlockGoldenSacrificialBowl) {
+            return this.activationInput;
+        }
+        if (state.getBlock() instanceof BlockSacrificialBowl) {
+            return state.getValue(BlockSacrificialBowl.FACING) == EnumFacing.DOWN ? this.output : this.offeringInventory;
+        }
+        return null;
+    }
+
+    public boolean isInvertedBowl() {
+        return this.installedHandler() == this.output;
+    }
+
+    @Override
+    public boolean hasCapability(Capability<?> capability, @Nullable EnumFacing face) {
+        return capability != null && capability == CapabilityItemHandler.ITEM_HANDLER_CAPABILITY && this.installedHandler() != null
+                || super.hasCapability(capability, face);
+    }
+
+    @Override
+    @Nullable
+    public <T> T getCapability(Capability<T> capability, @Nullable EnumFacing face) {
+        if (capability != null && capability == CapabilityItemHandler.ITEM_HANDLER_CAPABILITY) {
+            IItemHandler handler = this.installedHandler();
+            if (handler != null) {
+                return CapabilityItemHandler.ITEM_HANDLER_CAPABILITY.cast(handler);
+            }
+        }
+        return super.getCapability(capability, face);
+    }
 
     public ItemStack getStack() {
         return this.stack;
@@ -64,6 +211,35 @@ public class TileEntitySacrificialBowl extends TileEntity implements ITickable {
 
     public boolean isEmpty() {
         return this.stack.isEmpty();
+    }
+
+    public boolean insertOffering(ItemStack offered) {
+        IItemHandler handler = this.installedHandler();
+        if ((handler != this.offeringInventory && handler != this.output) || this.world.isRemote
+                || this.isRitualActive() || !this.isEmpty() || offered.isEmpty()) {
+            return false;
+        }
+        ItemStack inserted = offered.copy();
+        inserted.setCount(1);
+        ItemStack converted = handler == this.offeringInventory
+                && this.world.getBlockState(this.pos).getValue(BlockSacrificialBowl.FACING) == EnumFacing.UP
+                && this.hasSpiritFireBelow() && inserted.getItem() != Item.getItemFromBlock(ModBlocks.OTHERFLOWER)
+                ? SpiritFireRecipeRegistry.getResult(inserted) : ItemStack.EMPTY;
+        this.setStack(converted.isEmpty() ? inserted : converted);
+        if (!converted.isEmpty()) {
+            this.world.playEvent(2004, this.pos, 0);
+        }
+        return true;
+    }
+
+    private boolean hasSpiritFireBelow() {
+        BlockPos below = this.pos.down();
+        if (below.getY() < 0 || !this.world.isBlockLoaded(below)) {
+            return false;
+        }
+        IBlockState state = this.world.getBlockState(below);
+        return state.getBlock() instanceof BlockSpiritFire
+                || state.getBlock() == ModBlocks.SPIRIT_CAMPFIRE && state.getValue(BlockSpiritCampfire.LIT);
     }
 
     public void setStack(ItemStack stack) {
@@ -271,21 +447,23 @@ public class TileEntitySacrificialBowl extends TileEntity implements ITickable {
         this.triggerRitualAdvancement(definition);
         ItemStack repairResult = this.createRepairResult(definition);
         if (definition != null && this.isResurrectRitual(definition)) {
-            if (!this.tryResurrectStoredEntity() && !this.stack.isEmpty()) {
+            if (this.tryResurrectStoredEntity()) {
+                this.offerReceipt();
+            } else if (!this.stack.isEmpty()) {
                 net.minecraft.inventory.InventoryHelper.spawnItemStack(this.world, this.pos.getX() + 0.5D,
                         this.pos.getY() + 0.7D, this.pos.getZ() + 0.5D, this.stack.copy());
             }
         } else if (definition != null && "repair".equals(definition.getRitualType())) {
             if (!repairResult.isEmpty()) {
-                net.minecraft.inventory.InventoryHelper.spawnItemStack(this.world, this.pos.getX() + 0.5D,
-                        this.pos.getY() + 0.7D, this.pos.getZ() + 0.5D, repairResult);
+                this.deliverResult(repairResult, true);
             }
         } else if (this.hasNonItemRitualResult(definition)) {
             // Non-item results are display metadata and must never become cancellation fallback drops.
-            this.trySpawnRitualEntity();
+            if (this.trySpawnRitualEntity()) {
+                this.offerReceipt();
+            }
         } else if (!this.ritualResult.isEmpty()) {
-            net.minecraft.inventory.InventoryHelper.spawnItemStack(this.world, this.pos.getX() + 0.5D,
-                    this.pos.getY() + 0.7D, this.pos.getZ() + 0.5D, this.ritualResult.copy());
+            this.deliverResult(this.ritualResult, true);
         }
         this.spawnRitualCompletionParticles();
         this.world.playSound(null, this.pos, SoundEvents.BLOCK_ENCHANTMENT_TABLE_USE, SoundCategory.BLOCKS, 0.8F,
@@ -296,6 +474,30 @@ public class TileEntitySacrificialBowl extends TileEntity implements ITickable {
         this.stack = ItemStack.EMPTY;
         this.clearRitualState();
         this.markDirtyAndSync();
+    }
+
+    private void offerReceipt() {
+        ItemStack flame = new ItemStack(ModItems.FLAME_OF_AUTOMATION);
+        ItemNBTUtil.setBoundSpiritName(flame, this.activeRitualId);
+        this.deliverResult(flame, false);
+    }
+
+    private void deliverResult(ItemStack result, boolean dropIfFull) {
+        for (int height = 1; height <= 3; height++) {
+            BlockPos above = this.pos.up(height);
+            if (above.getY() >= this.world.getHeight() || !this.world.isBlockLoaded(above)) {
+                continue;
+            }
+            if (this.world.getTileEntity(above) instanceof TileEntitySacrificialBowl bowl
+                    && bowl.isInvertedBowl() && !bowl.isRitualActive() && bowl.isEmpty()) {
+                bowl.setStack(result);
+                return;
+            }
+        }
+        if (dropIfFull) {
+            net.minecraft.inventory.InventoryHelper.spawnItemStack(this.world, this.pos.getX() + 0.5D,
+                    this.pos.getY() + 0.7D, this.pos.getZ() + 0.5D, result.copy());
+        }
     }
 
     private ItemStack createRepairResult(RitualDefinition definition) {
@@ -400,8 +602,9 @@ public class TileEntitySacrificialBowl extends TileEntity implements ITickable {
 
     private boolean spawnWildHunt(RitualDefinition definition) {
         if (!definition.summonsEntity()) {
-            return true;
+            return false;
         }
+        boolean spawnedAny = false;
         for (int i = 0; i < 3; i++) {
             net.minecraft.util.ResourceLocation entityId = definition.getEntityToSummon().pickEntityId(this.world.rand);
             Entity entity = entityId == null ? null : this.createRitualEntity(definition, entityId);
@@ -420,10 +623,10 @@ public class TileEntitySacrificialBowl extends TileEntity implements ITickable {
             if (!this.world.spawnEntity(boss)) {
                 continue;
             }
+            spawnedAny = true;
             this.spawnEntitySummonParticles(boss);
         }
-        // The recipe result is display-only. Never drop a free skull when entity spawning is cancelled.
-        return true;
+        return spawnedAny;
     }
 
     private void prepareRitualLivingEntity(EntityLiving entity) {
@@ -600,8 +803,7 @@ public class TileEntitySacrificialBowl extends TileEntity implements ITickable {
             ItemNBTUtil.copyBoundSpiritName(this.stack, book);
         }
         bookItem.bindToSpirit(book, spirit);
-        net.minecraft.inventory.InventoryHelper.spawnItemStack(this.world, this.pos.getX() + 0.5D,
-                this.pos.getY() + 0.7D, this.pos.getZ() + 0.5D, book);
+        this.deliverResult(book, true);
     }
 
     private void applyActivationItemData(RitualDefinition definition, ItemStack activationStack, ItemStack result) {
@@ -860,9 +1062,10 @@ public class TileEntitySacrificialBowl extends TileEntity implements ITickable {
                 if (!world.isBlockLoaded(checkPos)) {
                     continue;
                 }
-                if (world.getBlockState(checkPos).getBlock() == com.occultism.occultism.registry.ModBlocks.SACRIFICIAL_BOWL
-                        && world.getTileEntity(checkPos) instanceof TileEntitySacrificialBowl) {
-                    bowls.add((TileEntitySacrificialBowl) world.getTileEntity(checkPos));
+                IBlockState state = world.getBlockState(checkPos);
+                if (state.getBlock() instanceof BlockSacrificialBowl && state.getValue(BlockSacrificialBowl.FACING) != EnumFacing.DOWN
+                        && world.getTileEntity(checkPos) instanceof TileEntitySacrificialBowl bowl) {
+                    bowls.add(bowl);
                 }
             }
         }
@@ -877,18 +1080,35 @@ public class TileEntitySacrificialBowl extends TileEntity implements ITickable {
         }
     }
 
+    private static NBTTagCompound saveStack(ItemStack stack) {
+        NBTTagCompound tag = stack.writeToNBT(new NBTTagCompound());
+        if (stack.getCount() > Byte.MAX_VALUE) {
+            tag.setInteger("BowlCount", stack.getCount());
+            tag.setByte("Count", (byte) 1);
+        }
+        return tag;
+    }
+
+    private static ItemStack loadStack(NBTTagCompound tag) {
+        ItemStack stack = new ItemStack(tag);
+        if (!stack.isEmpty() && tag.getInteger("BowlCount") > Byte.MAX_VALUE) {
+            stack.setCount(tag.getInteger("BowlCount"));
+        }
+        return stack;
+    }
+
     @Override
     public NBTTagCompound writeToNBT(NBTTagCompound compound) {
         super.writeToNBT(compound);
         if (!this.stack.isEmpty()) {
-            compound.setTag("Item", this.stack.writeToNBT(new NBTTagCompound()));
+            compound.setTag("Item", saveStack(this.stack));
         }
         compound.setString("ActiveRitual", this.activeRitualId);
         compound.setInteger("RitualProgress", this.ritualProgress);
         compound.setInteger("RitualDuration", this.ritualDuration);
         compound.setInteger("ConsumedAdditionalIngredients", this.consumedAdditionalIngredients);
         if (!this.ritualResult.isEmpty()) {
-            compound.setTag("RitualResult", this.ritualResult.writeToNBT(new NBTTagCompound()));
+            compound.setTag("RitualResult", saveStack(this.ritualResult));
         }
         compound.setBoolean("ItemUseProvided", this.itemUseProvided);
         if (this.castingPlayerId != null) {
@@ -905,7 +1125,7 @@ public class TileEntitySacrificialBowl extends TileEntity implements ITickable {
         // A pending death belongs to the execution observed before loading, not a replacement ritual.
         this.ritualGeneration++;
         if (compound.hasKey("Item")) {
-            this.stack = new ItemStack(compound.getCompoundTag("Item"));
+            this.stack = loadStack(compound.getCompoundTag("Item"));
         } else {
             this.stack = ItemStack.EMPTY;
         }
@@ -917,7 +1137,7 @@ public class TileEntitySacrificialBowl extends TileEntity implements ITickable {
         this.ritualDuration = compound.getInteger("RitualDuration");
         this.consumedAdditionalIngredients = compound.getInteger("ConsumedAdditionalIngredients");
         if (compound.hasKey("RitualResult")) {
-            this.ritualResult = new ItemStack(compound.getCompoundTag("RitualResult"));
+            this.ritualResult = loadStack(compound.getCompoundTag("RitualResult"));
         } else {
             this.ritualResult = ItemStack.EMPTY;
         }

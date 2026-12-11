@@ -36,8 +36,13 @@
     {
       "type": "text",
       "title": "",
-      "text": "The main uses of $(item)Spiritfire$() are to convert $(item)diamond$() into $(item)Spirit Attuned Gem$(),$(br)to get basic ingredients such as $(item)Otherstone$() and $(item)Otherworld Saplings$(),$(br)and to purify impure chalks.$(br)",
+      "text": "The main uses of $(item)Spiritfire$() are to convert $(item)diamond$() into $(item)Spirit Attuned Gem$(),$(br)to get basic ingredients such as $(item)Otherstone$() and $(item)Otherworld Saplings$(),$(br)and to purify impure chalks.$(br)You can also process one item at a time in an $()",
       "anchor": "main_uses"
+    },
+    {
+      "type": "text",
+      "title": "",
+      "text": "$(l:getting_started/ritual_prep_bowl)upright bowl$(/l) directly over Spiritfire or a lit Spirit Campfire."
     },
     {
       "type": "occultism:spirit_fire",

@@ -19,6 +19,10 @@ public class PentacleMultiblock extends Multiblock {
         this.definition = definition;
     }
 
+    public PentacleDefinition getDefinition() {
+        return this.definition;
+    }
+
     @Override
     public boolean test(World world, BlockPos origin, int x, int y, int z, Rotation rotation) {
         if (!super.test(world, origin, x, y, z, rotation)) {

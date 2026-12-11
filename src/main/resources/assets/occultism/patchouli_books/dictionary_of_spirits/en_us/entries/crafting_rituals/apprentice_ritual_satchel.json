@@ -23,13 +23,13 @@
     {
       "type": "text",
       "title": "About",
-      "text": "A ritual satchel can hold items needed to create pentacles for rituals.$(br)An item with durability will be used until only 1 durability remains, which will stop the glint effect.$(br)Other items cannot be placed in the satchel.$()",
+      "text": "A ritual satchel can hold items needed to create pentacles for rituals.$(br)Chalk is used until one durability remains. Unrelated items are ignored when building.$(br2)The satchel allows to speed up setting pentacles by automatically $()",
       "anchor": "about"
     },
     {
       "type": "text",
       "title": "About",
-      "text": "$(br2)The satchel allows to speed up setting pentacles by automatically choosing the right items from the satchel, instead of manually selecting chalks, candles and other items to place them.$(br)"
+      "text": "choosing the right items from the satchel, instead of manually selecting chalks, candles and other items to place them.$(br)"
     },
     {
       "type": "occultism:ritual",
@@ -45,17 +45,17 @@
     {
       "type": "text",
       "title": "Usage",
-      "text": "with this book to anchor the preview pentacle in the spot where you want to set it up.$(br)4. $(#55FF55)Right-Click$() with the satchel on a previewed chalk mark or block to automatically place it.$(br)5. Repeat until the pentacle is complete.$()"
+      "text": "with this book to anchor the preview pentacle in the spot where you want to set it up.$(br)4. $(#55FF55)Right-Click$() the top face of the floor under a projected cell with the satchel in your main hand to place it.$(br)5. Repeat until the pentacle is $()"
     },
     {
       "type": "text",
       "title": "Usage",
-      "text": "$(br)"
+      "text": "complete.$(br)"
     },
     {
       "type": "text",
       "title": "Chalk Brush",
-      "text": "The ritual satchel can also store your $(item)Chalk Brush$().$(br)The stored brush will be selected and used automatically when you $(#55FF55)Right-Click$() on chalk glyphs.$(br)",
+      "text": "To erase an individual mark, hold the $(item)Chalk Brush$() yourself. Building with a satchel never replaces an existing mark.",
       "anchor": "brush"
     }
   ]

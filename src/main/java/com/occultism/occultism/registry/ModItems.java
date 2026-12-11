@@ -517,6 +517,9 @@ public final class ModItems {
             .addEffect(MobEffects.HUNGER, 15 * 20, 1, 1.0F)
             .addEffect(MobEffects.NAUSEA, 15 * 20, 1, 0.3F);
     public static final Item DATURA_SEEDS = seeds("datura_seeds");
+    public static final Item FLAME_OF_AUTOMATION = new com.occultism.occultism.item.ItemAutomationFlame()
+            .setRegistryName(Tags.MOD_ID, "flame_of_automation").setTranslationKey(Tags.MOD_ID + ".flame_of_automation")
+            .setCreativeTab(ModCreativeTabs.OCCULTISM);
     public static final Item DEMONS_DREAM_ESSENCE = demonDreamFood("demons_dream_essence", 10)
             .addEffect(ModPotions.THIRD_EYE, 60 * 20, 1, 1.0F)
             .addEffect(MobEffects.HUNGER, 15 * 20, 1, 1.0F)
@@ -878,6 +881,7 @@ public final class ModItems {
             BOOK_OF_BINDING_BOUND_MARID,
             DATURA,
             DATURA_SEEDS,
+            FLAME_OF_AUTOMATION,
             DEMONS_DREAM_ESSENCE,
             TALLOW,
             AFRIT_ESSENCE,

@@ -25,6 +25,10 @@ public class ItemChalk extends Item {
         this.setMaxDamage(256);
     }
 
+    public BlockChalkGlyph getGlyphBlock() {
+        return this.glyphBlock;
+    }
+
     @Override
     public EnumActionResult onItemUse(EntityPlayer player, World worldIn, BlockPos pos, EnumHand hand,
             EnumFacing facing, float hitX, float hitY, float hitZ) {
@@ -48,7 +52,9 @@ public class ItemChalk extends Item {
         if (!worldIn.isRemote) {
             int sign = sameGlyph ? this.glyphBlock.getNextSign(targetState) : this.glyphBlock.getRandomSign(worldIn.rand);
             IBlockState placedState = this.glyphBlock.getDefaultState().withProperty(BlockChalkGlyph.SIGN, sign);
-            worldIn.setBlockState(placePos, placedState, 3);
+            if (!worldIn.setBlockState(placePos, placedState, 3)) {
+                return EnumActionResult.FAIL;
+            }
 
             SoundType soundType = this.glyphBlock.getSoundType(placedState, worldIn, placePos, player);
             worldIn.playSound(null, placePos, soundType.getPlaceSound(), SoundCategory.BLOCKS,

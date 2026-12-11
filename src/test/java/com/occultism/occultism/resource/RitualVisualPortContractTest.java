@@ -28,14 +28,16 @@ class RitualVisualPortContractTest {
     }
 
     @Test
-    void floatingItemMatchesUpstreamRotationAndCrystalScale() throws Exception {
+    void floatingItemUsesDirectionalOffsetAndKeepsVerticalCrystalScale() throws Exception {
         String renderer = readSource("src", "main", "java", "com", "occultism", "occultism",
                 "client", "render", "TileEntitySacrificialBowlRenderer.java");
 
         assertTrue(renderer.contains("System.currentTimeMillis() / 16L"));
-        assertTrue(renderer.contains("y + 0.5D + bob"));
+        assertTrue(renderer.contains("state.getValue(BlockSacrificialBowl.FACING) : EnumFacing.UP"));
+        assertTrue(renderer.contains("itemOffset(facing, bob)"));
+        assertTrue(renderer.contains("GlStateManager.translate(x + offset.x, y + offset.y, z + offset.z)"));
         assertTrue(renderer.contains("gameTime - te.getLastChangeTime()"));
-        assertTrue(renderer.contains("? 1.5F : 0.5F"));
+        assertTrue(renderer.contains("crystal && facing.getAxis().isVertical() ? 1.5F : 0.5F"));
         assertTrue(renderer.contains("instanceof BlockGoldenSacrificialBowl"));
         assertTrue(renderer.contains("te.getWorld().rand.nextInt(16) != 0"));
         assertFalse(renderer.contains("EnumParticleTypes.PORTAL"),

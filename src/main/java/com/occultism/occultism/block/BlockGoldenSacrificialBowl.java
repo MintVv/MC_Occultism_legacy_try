@@ -100,32 +100,46 @@ public class BlockGoldenSacrificialBowl extends Block {
                 return true;
             }
 
-            RitualDefinition ritual = this.findStartableRitual(worldIn, pos, bowl, matches, heldStack);
+            RitualDefinition ritual = this.activate(bowl, matches, heldStack, playerIn, false);
             if (ritual == null) {
                 playerIn.sendStatusMessage(activationMatch.createConditionsComponent(), false);
                 RitualDebugMessages.sendActivationMatches(playerIn, matches.get(0).getDefinition(), heldStack);
                 return true;
             }
 
-            ItemStack activationStack = heldStack.copy();
-            activationStack.setCount(1);
             if (!playerIn.capabilities.isCreativeMode) {
                 heldStack.shrink(1);
             }
-            bowl.startRitual(ritual, activationStack, this.ritualDurationDivisor, playerIn);
             playerIn.sendStatusMessage(
                     ritual.createStartedComponent(), false);
-            worldIn.playSound(null, pos, SoundEvents.BLOCK_ENCHANTMENT_TABLE_USE, SoundCategory.BLOCKS, 0.6F, 0.8F);
         }
         return true;
     }
 
-    private RitualDefinition findStartableRitual(World world, BlockPos pos, TileEntitySacrificialBowl bowl,
-            List<PentacleMatch> matches, ItemStack activationStack) {
+    public boolean activateFromAutomation(TileEntitySacrificialBowl bowl, ItemStack offered, boolean simulate) {
+        if (bowl.isRitualActive() || !bowl.isEmpty() || offered.isEmpty()) {
+            return false;
+        }
+        if (RitualRegistry.getDefinitions().stream().noneMatch(recipe -> recipe.getActivationIngredient().matches(offered))) {
+            return false;
+        }
+        return this.activate(bowl, PentacleDetector.findMatchesAt(bowl.getWorld(), bowl.getPos()), offered, null, simulate) != null;
+    }
+
+    private RitualDefinition activate(TileEntitySacrificialBowl bowl, List<PentacleMatch> matches, ItemStack offered,
+            @javax.annotation.Nullable EntityPlayer player, boolean simulate) {
+        World world = bowl.getWorld();
+        BlockPos pos = bowl.getPos();
+        ItemStack activationStack = offered.copy();
+        activationStack.setCount(1);
         for (PentacleMatch match : matches) {
             for (RitualDefinition definition : RitualRegistry.getDefinitions()) {
                 if (definition.matchesActivation(match, activationStack)
                         && bowl.canStartRitual(world, pos, definition, activationStack)) {
+                    if (!simulate) {
+                        bowl.startRitual(definition, activationStack, this.ritualDurationDivisor, player);
+                        world.playSound(null, pos, SoundEvents.BLOCK_ENCHANTMENT_TABLE_USE, SoundCategory.BLOCKS, 0.6F, 0.8F);
+                    }
                     return definition;
                 }
             }
