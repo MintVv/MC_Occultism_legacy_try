@@ -70,8 +70,8 @@ class ProgressionRecipeTest {
             assertTrue(recipe.matches(matrix, null), id);
             assertEquals(id, recipe.getCraftingResult(matrix).getItem().getRegistryName().getPath());
             assertEquals(1, recipe.getCraftingResult(matrix).getCount());
-            matrix.setInventorySlotContents(1, ItemStack.EMPTY);
-            assertFalse(recipe.matches(matrix, null), id + " must not craft without its second cost");
+            matrix.setInventorySlotContents(0, ItemStack.EMPTY);
+            assertFalse(recipe.matches(matrix, null), id + " must not craft without its first cost");
         }
     }
 
@@ -83,22 +83,21 @@ class ProgressionRecipeTest {
             matrix.setInventorySlotContents(slot, new ItemStack(ModItems.AMETHYST_DUST));
         }
         assertTrue(recipe.matches(matrix, null));
-        assertEquals("occultism:amethyst_block", recipe.getCraftingResult(matrix).getItem().getRegistryName().toString());
+        assertEquals("farmers_future_delight:amethyst_block", recipe.getCraftingResult(matrix).getItem().getRegistryName().toString());
         matrix.setInventorySlotContents(4, ItemStack.EMPTY);
         assertFalse(recipe.matches(matrix, null));
     }
 
     @Test
-    void inkMetadataIsNotInterchangeableWithBoneMeal() throws Exception {
+    void cyanChalkRequiresTheFfdGlowInkSac() throws Exception {
         IRecipe recipe = CraftingHelper.getRecipe(read("chalk_cyan_impure"), new JsonContext("occultism"));
         InventoryCrafting matrix = matrix();
         matrix.setInventorySlotContents(0, new ItemStack(ModItems.CHALK_WHITE_IMPURE));
         matrix.setInventorySlotContents(1, new ItemStack(ModItems.IESNIUM_DUST));
         matrix.setInventorySlotContents(2, new ItemStack(ModItems.ECHO_DUST));
         matrix.setInventorySlotContents(3, new ItemStack(Items.DYE, 1, 15));
-        matrix.setInventorySlotContents(4, new ItemStack(Items.GLOWSTONE_DUST));
         assertFalse(recipe.matches(matrix, null));
-        matrix.setInventorySlotContents(3, new ItemStack(Items.DYE, 1, 0));
+        matrix.setInventorySlotContents(3, new ItemStack(com.occultism.occultism.registry.FfdContent.item("glow_ink_sac")));
         assertTrue(recipe.matches(matrix, null));
     }
 
@@ -118,7 +117,10 @@ class ProgressionRecipeTest {
         }
         Set<String> seeds = new HashSet<>(Set.of("occultism:chalk_white_impure", "occultism:afrit_essence",
                 "occultism:marid_essence", "occultism:cursed_honey", "occultism:iesnium_dust",
-                "occultism:echo_dust", "occultism:lapis_dust", "occultism:obsidian_dust", "occultism:gold_dust"));
+                "occultism:echo_dust", "occultism:lapis_dust", "occultism:gold_dust",
+                "farmers_future_delight:torchflower", "farmers_future_delight:glow_berries",
+                "farmers_future_delight:glow_ink_sac", "farmers_future_delight:tube_coral",
+                "farmers_future_delight:netherite_scrap"));
         Set<String> reachable = expand(edges, seeds);
         for (String id : List.of("chalk_red_impure", "chalk_orange_impure", "chalk_cyan_impure",
                 "chalk_blue_impure", "netherite_scrap_dust", "netherite_dust")) {

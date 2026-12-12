@@ -1,6 +1,6 @@
 {
   "name": "Craft Budding Amethyst",
-  "icon": "occultism:budding_amethyst",
+  "icon": "farmers_future_delight:budding_amethyst",
   "category": "crafting_rituals",
   "sortnum": 55,
   "pages": [
@@ -12,13 +12,13 @@
     {
       "type": "text",
       "title": "",
-      "text": "Produces a budding amethyst block. 1.12 amethyst does not grow buds, so this is a decorative building result.",
+      "text": "Produces Farmer’s Future Delight budding amethyst, which can grow amethyst buds.",
       "anchor": "description"
     },
     {
       "type": "crafting",
       "recipe": "occultism:amethyst_block",
-      "text": "1.12 compatibility recipe."
+      "text": "Recipe."
     }
   ]
 }

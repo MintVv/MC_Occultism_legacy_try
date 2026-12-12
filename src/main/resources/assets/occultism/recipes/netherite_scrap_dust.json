@@ -2,10 +2,7 @@
   "type": "minecraft:crafting_shapeless",
   "group": "occultism:dust",
   "ingredients": [
-    { "item": "occultism:obsidian_dust" },
-    { "item": "occultism:obsidian_dust" },
-    { "item": "minecraft:quartz" },
-    { "item": "minecraft:blaze_powder" }
+    { "item": "farmers_future_delight:netherite_scrap" }
   ],
   "result": { "item": "occultism:netherite_scrap_dust" }
 }

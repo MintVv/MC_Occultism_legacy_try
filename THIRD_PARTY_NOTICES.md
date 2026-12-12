@@ -104,11 +104,5 @@ SOFTWARE.
 ## Farmer's Future Delight (未世之乐)
 
 - 来源：https://github.com/xy177/Farmers-Future-Delight
-- 许可：MIT License
-- 使用范围：以下贴图与模型按 MIT 条款引入，用于本移植的 1.13+ 原版内容替身：
-  - `textures/block/bee_nest_{bottom,front,side,top}.png` 与 `models/block/bee_nest.json`
-  - `textures/block/amethyst_block.png`
-  - `textures/block/budding_amethyst.png`
-  - `textures/item/nautilus_shell.png`
-  - `textures/item/phantom_membrane.png`
-- 说明：仅搬移美术资源与模型几何，未引入其代码。
+- [历史提交 `f15fd3f` 的 MIT 许可](https://github.com/xy177/Farmers-Future-Delight/blob/f15fd3f167a0b6be27eb7d449e962388eb6e1d6e/LICENSE)适用于此前引入的蜂巢四面贴图、蜂巢模型、紫水晶块和紫水晶芽床贴图；用于旧方块过渡显示。随包的 `THIRD_PARTY_NOTICES.md` 附完整历史许可。
+- 独立运行前置 FFD 1.7.4+ 由 xy177 提供，按其[当前项目许可](https://github.com/xy177/Farmers-Future-Delight/blob/main/LICENSE)从官方渠道单独获取。Occultism 通过 Forge 注册名访问内容；FFD JAR 不随包分发。

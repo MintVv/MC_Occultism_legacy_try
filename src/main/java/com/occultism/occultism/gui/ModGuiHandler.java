@@ -1,5 +1,7 @@
 package com.occultism.occultism.gui;
 
+import java.util.UUID;
+
 import com.occultism.occultism.client.gui.GuiDimensionalMineshaft;
 import com.occultism.occultism.client.gui.GuiDimensionalBattlefield;
 import com.occultism.occultism.client.gui.GuiBookOfCalling;
@@ -33,7 +35,6 @@ import com.occultism.occultism.api.common.blockentity.IStorageController;
 import com.occultism.occultism.entity.EntityFoliotJob;
 import com.occultism.occultism.entity.EntityBoundSpirit;
 import com.occultism.occultism.registry.ModBlocks;
-import com.occultism.occultism.registry.ModItems;
 import com.occultism.occultism.tileentity.TileEntityDimensionalMineshaft;
 import com.occultism.occultism.tileentity.TileEntityDimensionalBattlefield;
 import com.occultism.occultism.tileentity.TileEntityStorageController;
@@ -80,9 +81,8 @@ public class ModGuiHandler implements IGuiHandler {
                 return new ContainerSatchel(player.inventory, new SatchelInventory(stack), x);
             }
         } else if (id == ENDER_SATCHEL) {
-            ItemStack stack = player.inventory.getStackInSlot(x);
-            if (!stack.isEmpty() && stack.getItem() == ModItems.ENDER_SATCHEL) {
-                return new ContainerEnderSatchel(player.inventory, player.getInventoryEnderChest(), player, x);
+            if (world == player.world) {
+                return ContainerEnderSatchel.openServer(player, x, uuid -> findOnlineEnderSatchelOwner(world, uuid));
             }
         } else if (id == SPIRIT_GRINDSTONE) {
             BlockPos pos = new BlockPos(x, y, z);
@@ -148,6 +148,11 @@ public class ModGuiHandler implements IGuiHandler {
         return null;
     }
 
+    protected EntityPlayer findOnlineEnderSatchelOwner(World world, UUID uuid) {
+        var server = world.getMinecraftServer();
+        return server == null ? null : server.getPlayerList().getPlayerByUUID(uuid);
+    }
+
     @Override
     @SideOnly(Side.CLIENT)
     public Object getClientGuiElement(int id, EntityPlayer player, World world, int x, int y, int z) {
@@ -167,9 +172,8 @@ public class ModGuiHandler implements IGuiHandler {
                 return new GuiSatchel(player.inventory, new SatchelInventory(stack), x);
             }
         } else if (id == ENDER_SATCHEL) {
-            ItemStack stack = player.inventory.getStackInSlot(x);
-            if (!stack.isEmpty() && stack.getItem() == ModItems.ENDER_SATCHEL) {
-                return new GuiEnderSatchel(player.inventory, player.getInventoryEnderChest(), x);
+            if (world == player.world && world.isRemote) {
+                return new GuiEnderSatchel(player, x);
             }
         } else if (id == SPIRIT_GRINDSTONE) {
             BlockPos pos = new BlockPos(x, y, z);

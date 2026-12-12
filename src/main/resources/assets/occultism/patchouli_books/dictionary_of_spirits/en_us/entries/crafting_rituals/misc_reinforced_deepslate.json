@@ -1,6 +1,6 @@
 {
   "name": "Craft Reinforced Deepslate",
-  "icon": "occultism:reinforced_deepslate",
+  "icon": "farmers_future_delight:reinforced_deepslate",
   "category": "crafting_rituals",
   "sortnum": 56,
   "pages": [
@@ -12,7 +12,7 @@
     {
       "type": "text",
       "title": "",
-      "text": "Produces a reinforced deepslate block, a durable blast-resistant decorative building block.",
+      "text": "Activate with Deepslate and sacrifice a Farmer’s Future Delight Warden to produce Reinforced Deepslate. Both chalice rituals require this block and a Ravager.",
       "anchor": "description"
     }
   ]

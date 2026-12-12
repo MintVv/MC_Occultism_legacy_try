@@ -1,6 +1,6 @@
 {
   "name": "Craft Bell",
-  "icon": "occultism:bell",
+  "icon": "farmers_future_delight:bell",
   "category": "crafting_rituals",
   "sortnum": 54,
   "pages": [
@@ -12,7 +12,7 @@
     {
       "type": "text",
       "title": "",
-      "text": "Produces a bell block. In 1.12 it does not summon raids; it is a decorative building result.",
+      "text": "Sacrifice a Farmer’s Future Delight Goat. Activate with a Gold Block and offer a Gold Nugget, an Iron Chain, two stones and a log to obtain a Bell.",
       "anchor": "description"
     }
   ]

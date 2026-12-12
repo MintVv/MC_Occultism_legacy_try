@@ -2193,7 +2193,7 @@ public class EntityFoliotJob extends EntityCreature {
     }
 
     private float getProcessingOutputMultiplier(SpiritJobRecipe recipe) {
-        if (recipe == null || this.getJobType() == SpiritJobType.SMELTER) {
+        if (recipe == null || recipe.hasFixedYield() || this.getJobType() == SpiritJobType.SMELTER) {
             return 1.0F;
         }
         ModConfig.SpiritJobSettings.ProcessingSpiritSettings settings = this.getProcessingSettings();

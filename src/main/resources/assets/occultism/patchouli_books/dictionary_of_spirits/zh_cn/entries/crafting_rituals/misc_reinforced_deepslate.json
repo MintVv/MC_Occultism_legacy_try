@@ -1,6 +1,6 @@
 {
   "name": "制造强化深板岩",
-  "icon": "occultism:reinforced_deepslate",
+  "icon": "farmers_future_delight:reinforced_deepslate",
   "category": "crafting_rituals",
   "sortnum": 56,
   "pages": [
@@ -12,7 +12,7 @@
     {
       "type": "text",
       "title": "",
-      "text": "产出一个强化深板岩方块，它是一种耐久的防爆建筑装饰方块。",
+      "text": "用深板岩启动仪式并献祭未世之乐的监守者，得到强化深板岩。两种圣杯仪式都需要此方块和劫掠兽献祭。",
       "anchor": "description"
     }
   ]

@@ -497,7 +497,6 @@ public final class ModItems {
     public static final Item MINER_DEBUG_UNSPECIALIZED =
             miner("miner_debug_unspecialized", 100, 10, 1, 10000).setCreativeTab(null);
     public static final Item MINING_DIM_CORE = damageInCrafting("mining_dim_core", Integer.MAX_VALUE);
-    public static final Item NAUTILUS_SHELL = item("nautilus_shell");
     public static final Item COPPER_HORSE_ARMOR = horseArmor("copper_horse_armor", COPPER_HORSE_ARMOR_TYPE,
             "textures/entity/horse/armor/horse_armor_iron.png");
     public static final Item WILD_TRIM = item("wild_trim", 1);
@@ -540,7 +539,6 @@ public final class ModItems {
     public static final Item OTHERROCK_FRAME = item("otherrock_frame");
     public static final Item WORMHOLE_FRAME = item("wormhole_frame");
     public static final Item OTHERSTONE_TABLET = item("otherstone_tablet");
-    public static final Item COPPER_INGOT = item("copper_ingot");
     public static final Item COPPER_NUGGET = item("copper_nugget");
     public static final Item COPPER_DUST = item("copper_dust");
     public static final Item RAW_SILVER = item("raw_silver");
@@ -647,7 +645,6 @@ public final class ModItems {
     public static final Item AWAKENED_FEATHER = item("awakened_feather");
     public static final Item TABOO_BOOK = item("taboo_book", 1);
     public static final Item BEAVER_NUGGET = food("beaver_nugget", 8, 0.8F);
-    public static final Item PHANTOM_MEMBRANE = item("phantom_membrane");
     public static final Item RITUAL_DUMMY_SUMMON_WILD_HUNT =
             item("ritual_dummy/summon_wild_hunt", "ritual_dummy.summon_wild_hunt", 1);
     public static final Item RITUAL_DUMMY_SUMMON_WILD_AFRIT =
@@ -865,7 +862,6 @@ public final class ModItems {
             DEBUG_DJINNI_TEST,
             MINER_DEBUG_UNSPECIALIZED,
             MINING_DIM_CORE,
-            NAUTILUS_SHELL,
             COPPER_HORSE_ARMOR,
             WILD_TRIM,
             FRAGILE_SOUL_GEM,
@@ -893,7 +889,6 @@ public final class ModItems {
             OTHERROCK_FRAME,
             WORMHOLE_FRAME,
             OTHERSTONE_TABLET,
-            COPPER_INGOT,
             COPPER_NUGGET,
             COPPER_DUST,
             RAW_SILVER,
@@ -997,7 +992,6 @@ public final class ModItems {
             RITUAL_DUMMY_SUMMON_WILD_HUNT,
             RITUAL_DUMMY_SUMMON_WILD_AFRIT,
             RITUAL_DUMMY_SUMMON_WILD_PARROT,
-            PHANTOM_MEMBRANE,
             RITUAL_DUMMY_POSSESS_WARDEN
     };
 

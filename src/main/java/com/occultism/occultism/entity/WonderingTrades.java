@@ -1,5 +1,6 @@
 package com.occultism.occultism.entity;
 
+import com.occultism.occultism.registry.FfdContent;
 import com.occultism.occultism.registry.ModBlocks;
 import com.occultism.occultism.registry.ModItems;
 
@@ -76,7 +77,7 @@ public final class WonderingTrades {
         trades.add(trade(new ItemStack(Items.QUARTZ, 27), new ItemStack(ModItems.DIMENSIONAL_MATRIX), 16));
         trades.add(trade(new ItemStack(Items.GOLD_INGOT, 3), block(ModBlocks.STORAGE_CONTROLLER_BASE), 16));
         trades.add(trade(new ItemStack(Items.ENDER_EYE, 2), block(ModBlocks.STABLE_WORMHOLE), 8));
-        trades.add(trade(new ItemStack(ModItems.COPPER_INGOT, 4), block(ModBlocks.STORAGE_STABILIZER_TIER1), 8));
+        trades.add(trade(new ItemStack(FfdContent.item("copper_ingot"), 4), block(ModBlocks.STORAGE_STABILIZER_TIER1), 8));
         trades.add(trade(new ItemStack(ModItems.SPIRIT_ATTUNED_GEM, 8),
                 block(ModBlocks.STORAGE_STABILIZER_TIER2), 8));
         trades.add(trade(new ItemStack(ModItems.AFRIT_ESSENCE, 4),

@@ -30,13 +30,8 @@
     {
       "type": "text",
       "title": "Filters",
-      "text": "This spirit already only picks up items it has recipes for.$(br)Put a $(item)list filter$() or $(item)attribute filter$() into its filter slot to further restrict which valid inputs it will take.$(br)See Spirit Filters for filter details.$()",
+      "text": "This spirit only takes items it can process. Filter supplies by item or tag on the transporter. Check JEI for minimum tiers and fixed yields.",
       "anchor": "filters"
-    },
-    {
-      "type": "text",
-      "title": "Filters",
-      "text": "$(br)"
     },
     {
       "type": "occultism:ritual",

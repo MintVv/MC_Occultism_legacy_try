@@ -45,7 +45,7 @@ class PossessedBeePortContractTest {
     }
 
     @Test
-    void damageSpawnsBoundedReinforcementsAndIdleBeesReturnToTheLocalNest() throws IOException {
+    void damageSpawnsBoundedReinforcementsAndIdleBeesFindTheFfdNest() throws IOException {
         String source = readUtf8(JAVA_ROOT.resolve("entity").resolve("EntityPossessedBee.java"));
         assertEquals(10, EntityPossessedBee.ATTACK_COOLDOWN_TICKS);
         assertEquals(60, EntityPossessedBee.REINFORCEMENT_COOLDOWN_TICKS);
@@ -55,7 +55,7 @@ class PossessedBeePortContractTest {
         assertTrue(source.contains("getEntitiesWithinAABB(EntityPossessedBee.class"));
         assertTrue(source.contains("MAX_SWARM_SIZE - currentSwarmSize"));
         assertTrue(source.contains("this.findNearestBeeNest()"));
-        assertTrue(source.contains("ModBlocks.BEE_NEST"));
+        assertTrue(source.contains("FfdContent.block(\"bee_nest\")"));
         assertTrue(source.contains("this.setDead();"));
         assertTrue(source.contains("new PotionEffect(MobEffects.POISON, 4 * 20, 0)"));
     }
@@ -66,7 +66,8 @@ class PossessedBeePortContractTest {
                 .getAsJsonArray();
         JsonObject ritual = findRitual(rituals, "possess_bee");
         assertEquals("occultism:possessed_bee", ritual.get("entity_to_summon").getAsString());
-        assertEquals("minecraft:wheat", ritual.getAsJsonArray("ingredients").get(3).getAsString());
+        assertEquals("farmers_future_delight:honeycomb", ritual.getAsJsonArray("ingredients").get(0).getAsString());
+        assertEquals("farmers_future_delight:honeycomb_block", ritual.getAsJsonArray("ingredients").get(3).getAsString());
         assertEquals("c:chickens", ritual.getAsJsonObject("entity_to_sacrifice").get("tag").getAsString());
         assertTrue(!ritual.getAsJsonArray("ingredients").toString().contains("occultism:bee_nest"));
 

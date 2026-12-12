@@ -1,6 +1,6 @@
 {
   "name": "Possessed Phantom",
-  "icon": "occultism:phantom_membrane",
+  "icon": "farmers_future_delight:phantom_membrane",
   "category": "possession_rituals",
   "sortnum": 3,
   "pages": [
@@ -13,7 +13,7 @@
     {
       "type": "text",
       "title": "",
-      "text": "$(bold)Drops$(): 1-4x $(item)Phantom Membrane$(), with Looting adding 0-1 item."
+      "text": "$(bold)Drops$(): 1-4x $(item)phantom membrane$(), with Looting adding 0-1 item."
     },
     {
       "type": "occultism:ritual",
@@ -23,7 +23,7 @@
     {
       "type": "text",
       "title": "",
-      "text": "In this ritual a $(#ad03fc)Phantom$() is spawned using the life energy of a $(#ad03fc)Flying Passive Mob$() and immediately possessed by the summoned $(#ad03fc)Foliot$(). The $(#ad03fc)Possessed Phantom$() will always drop at least one $(item)Phantom Membrane$() when killed. Using this ritual is easy to trap $()",
+      "text": "In this ritual a $(#ad03fc)Phantom$() is spawned using the life energy of a $(#ad03fc)Flying Passive Mob$() and immediately possessed by the summoned $(#ad03fc)Foliot$(). The $(#ad03fc)Possessed Phantom$() will always drop at least one $(item)phantom membrane$() when killed. Using this ritual is easy to trap $()",
       "anchor": "description"
     },
     {

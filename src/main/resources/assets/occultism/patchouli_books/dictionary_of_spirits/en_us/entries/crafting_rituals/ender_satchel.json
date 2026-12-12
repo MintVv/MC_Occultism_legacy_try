@@ -23,8 +23,13 @@
     {
       "type": "text",
       "title": "Inventory Sharing",
-      "text": "Additionally, using $(#AA00AA)Shift + Right-Click$() will bind the satchel to you,$(br) allowing to share your ender chest with any other player,$(br) making this a great way to send items over long distances to friends.$(br)",
+      "text": "Sneak and right-click to link the satchel to yourself, or to clear an existing link without opening it. An unlinked bag opens your own Ender Chest.$(br)Anyone holding your linked bag can deposit or take items from your actual Ender Chest, $()",
       "anchor": "link"
+    },
+    {
+      "type": "text",
+      "title": "Inventory Sharing",
+      "text": "even across dimensions. Share it only with people you trust. The chest will not open if its owner is offline or the link is invalid."
     }
   ]
 }

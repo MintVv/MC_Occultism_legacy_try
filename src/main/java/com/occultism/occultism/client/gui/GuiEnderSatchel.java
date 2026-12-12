@@ -2,8 +2,8 @@ package com.occultism.occultism.client.gui;
 
 import com.occultism.occultism.container.ContainerEnderSatchel;
 import net.minecraft.client.gui.inventory.GuiContainer;
+import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.entity.player.InventoryPlayer;
-import net.minecraft.inventory.IInventory;
 
 public class GuiEnderSatchel extends GuiContainer {
 
@@ -13,19 +13,17 @@ public class GuiEnderSatchel extends GuiContainer {
     private static final int SLOT_EDGE = 0xFF777B8A;
 
     private final InventoryPlayer playerInventory;
-    private final IInventory enderInventory;
-
-    public GuiEnderSatchel(InventoryPlayer playerInventory, IInventory enderInventory, int selectedSlot) {
-        super(new ContainerEnderSatchel(playerInventory, enderInventory, playerInventory.player, selectedSlot));
-        this.playerInventory = playerInventory;
-        this.enderInventory = enderInventory;
+    public GuiEnderSatchel(EntityPlayer viewer, int selectedSlot) {
+        super(ContainerEnderSatchel.createClientView(viewer, selectedSlot));
+        this.playerInventory = viewer.inventory;
         this.xSize = 176;
         this.ySize = 186;
     }
 
     @Override
     protected void drawGuiContainerForegroundLayer(int mouseX, int mouseY) {
-        this.fontRenderer.drawString(this.enderInventory.getDisplayName().getUnformattedText(), 8, 6, 0xE6E6E6);
+        String title = ((ContainerEnderSatchel) this.inventorySlots).getTitle().getUnformattedText();
+        this.fontRenderer.drawString(this.fontRenderer.trimStringToWidth(title, this.xSize - 16), 8, 6, 0xE6E6E6);
         this.fontRenderer.drawString(this.playerInventory.getDisplayName().getUnformattedText(), 8, 91, 0xD0D0D0);
     }
 

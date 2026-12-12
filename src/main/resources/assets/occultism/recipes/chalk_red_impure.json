@@ -2,10 +2,20 @@
   "type": "minecraft:crafting_shapeless",
   "group": "occultism:chalk",
   "ingredients": [
-    { "item": "occultism:chalk_white_impure" },
-    { "item": "occultism:afrit_essence" },
-    { "item": "minecraft:red_flower", "data": 0 },
-    { "item": "minecraft:redstone" }
+    {
+      "item": "occultism:chalk_white_impure"
+    },
+    {
+      "item": "occultism:afrit_essence"
+    },
+    {
+      "item": "farmers_future_delight:torchflower"
+    },
+    {
+      "item": "minecraft:redstone"
+    }
   ],
-  "result": { "item": "occultism:chalk_red_impure" }
+  "result": {
+    "item": "occultism:chalk_red_impure"
+  }
 }

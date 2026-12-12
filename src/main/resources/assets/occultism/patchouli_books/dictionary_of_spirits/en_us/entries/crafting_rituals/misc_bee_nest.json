@@ -1,6 +1,6 @@
 {
   "name": "Craft Bee Nest",
-  "icon": "occultism:bee_nest",
+  "icon": "farmers_future_delight:bee_nest",
   "category": "crafting_rituals",
   "sortnum": 53,
   "pages": [
@@ -12,7 +12,7 @@
     {
       "type": "text",
       "title": "",
-      "text": "Produces a local bee nest block for decoration and attracting nearby Possessed Bees with no attack target; a bee disappears when it enters. It produces no vanilla bees or honey and is not required for the first Cursed Honey.",
+      "text": "Activate with a Beehive, offer four Honeycomb Blocks and sacrifice a Farmer’s Future Delight Bee to obtain a Bee Nest. An idle Possessed Bee flies toward a nearby nest and disappears on reaching it.",
       "anchor": "description"
     }
   ]

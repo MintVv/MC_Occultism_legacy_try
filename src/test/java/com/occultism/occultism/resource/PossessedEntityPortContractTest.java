@@ -398,9 +398,9 @@ class PossessedEntityPortContractTest {
         assertRitual(rituals, "possess_shulker", 1200, "occultism:possessed_shulker", 4,
                 "minecraft:shulker_shell");
         assertRitual(rituals, "possess_elder_guardian", 1800, "occultism:possessed_elder_guardian", 10,
-                "occultism:nautilus_shell");
+                "farmers_future_delight:nautilus_shell");
         assertRitual(rituals, "possess_phantom", 600, "occultism:possessed_phantom", 4,
-                "occultism:phantom_membrane");
+                "farmers_future_delight:phantom_membrane");
         assertRitual(rituals, "possess_hoglin", 1200, "occultism:possessed_hoglin", 8,
                 "occultism:soul_gem");
         assertRitual(rituals, "possess_warden", 1200, "occultism:possessed_warden", 12,
@@ -435,7 +435,7 @@ class PossessedEntityPortContractTest {
 
         JsonArray elderIngredients = findObject(rituals, "id", "possess_elder_guardian")
                 .getAsJsonArray("ingredients");
-        assertEquals("occultism:copper_block", elderIngredients.get(0).getAsString());
+        assertEquals("farmers_future_delight:copper_block", elderIngredients.get(0).getAsString());
         assertEquals(3, countPrimitiveIngredient(findObject(rituals, "id", "possess_elder_guardian"),
                 "minecraft:water_bucket"));
 
@@ -450,8 +450,8 @@ class PossessedEntityPortContractTest {
         assertFalse(flyingPassive.matches(new EntityPossessedBee(null)));
         assertFalse(flyingPassive.matches(new EntityChicken(null)));
 
-        RitualSacrifice unavailableModernMob = new RitualSacrifice("c:wardens", "warden");
-        assertFalse(unavailableModernMob.matches(new EntityZombie(null)));
+        RitualSacrifice wardens = new RitualSacrifice("c:wardens", "warden");
+        assertFalse(wardens.matches(new EntityZombie(null)));
         RitualSacrifice wardenSacrifice = new RitualSacrifice("occultism:warden_sacrifice", "warden");
         assertTrue(wardenSacrifice.matches(new EntitySquid(null)));
         assertFalse(wardenSacrifice.matches(new EntityCow(null)));
@@ -463,7 +463,8 @@ class PossessedEntityPortContractTest {
         String completion = section(bowl, "private void completeRitual", "private ItemStack createRepairResult");
         assertTrue(completion.contains("this.triggerRitualAdvancement(definition);"));
         assertTrue(completion.contains("this.hasNonItemRitualResult(definition)"));
-        assertTrue(completion.contains("this.trySpawnRitualEntity();"));
+        assertTrue(completion.contains("if (this.trySpawnRitualEntity())"));
+        assertTrue(completion.contains("this.offerReceipt();"));
         assertFalse(completion.contains("!this.trySpawnRitualEntity()"));
 
         String nonItemResult = section(bowl, "private boolean hasNonItemRitualResult",
@@ -555,14 +556,7 @@ class PossessedEntityPortContractTest {
         gsonField.setAccessible(true);
         Gson lootGson = (Gson) gsonField.get(null);
         Path lootRoot = ASSET_ROOT.resolve("loot_tables").resolve("entities");
-        ResourceLocation nautilusShellId = new ResourceLocation("occultism", "nautilus_shell");
-        if (!ForgeRegistries.ITEMS.containsKey(nautilusShellId)) {
-            ForgeRegistries.ITEMS.register(ModItems.NAUTILUS_SHELL);
-        }
-        ResourceLocation phantomMembraneId = new ResourceLocation("occultism", "phantom_membrane");
-        if (!ForgeRegistries.ITEMS.containsKey(phantomMembraneId)) {
-            ForgeRegistries.ITEMS.register(ModItems.PHANTOM_MEMBRANE);
-        }
+        com.occultism.occultism.ritual.RitualBundleLoadTest.bootstrap();
         ResourceLocation echoDustId = new ResourceLocation("occultism", "echo_dust");
         if (!ForgeRegistries.ITEMS.containsKey(echoDustId)) {
             ForgeRegistries.ITEMS.register(ModItems.ECHO_DUST);
@@ -608,7 +602,7 @@ class PossessedEntityPortContractTest {
 
         JsonObject elder = readJson(lootRoot.resolve("possessed_elder_guardian.json")).getAsJsonObject();
         assertEquals(5, elder.getAsJsonArray("pools").size());
-        assertCount(findItemEntry(elder, "occultism:nautilus_shell"), 2.0D, 4.0D);
+        assertCount(findItemEntry(elder, "farmers_future_delight:nautilus_shell"), 2.0D, 4.0D);
         assertEquals(1, findFunction(findItemEntry(elder, "minecraft:sponge"), "set_data")
                 .get("data").getAsInt());
         JsonObject rareFishPool = findPoolWithCondition(elder, "random_chance_with_looting");
@@ -627,7 +621,7 @@ class PossessedEntityPortContractTest {
 
         JsonObject phantom = readJson(lootRoot.resolve("possessed_phantom.json")).getAsJsonObject();
         assertEquals(1, phantom.getAsJsonArray("pools").size());
-        assertCountAndLooting(findItemEntry(phantom, "occultism:phantom_membrane"), 1.0D, 4.0D);
+        assertCountAndLooting(findItemEntry(phantom, "farmers_future_delight:phantom_membrane"), 1.0D, 4.0D);
 
         JsonObject hoglin = readJson(lootRoot.resolve("possessed_hoglin.json")).getAsJsonObject();
         assertEquals(2, hoglin.getAsJsonArray("pools").size());
@@ -672,8 +666,8 @@ class PossessedEntityPortContractTest {
         for (String id : ENTITY_IDS) {
             assertTrue(dictionaryText.contains("occultism:" + id));
         }
-        assertTrue(dictionaryText.contains("occultism:nautilus_shell"));
-        assertTrue(dictionaryText.contains("occultism:phantom_membrane"));
+        assertTrue(dictionaryText.contains("farmers_future_delight:nautilus_shell"));
+        assertTrue(dictionaryText.contains("farmers_future_delight:phantom_membrane"));
         assertFalse(dictionaryText.contains("minecraft:phantom_membrane"));
         assertFalse(dictionaryText.contains("minecraft:wind_charge"));
         assertFalse(dictionaryText.contains("minecraft:heart_of_the_sea"));
@@ -719,13 +713,13 @@ class PossessedEntityPortContractTest {
         assertFalse(languageValue(chinese, "item.occultism.ritual_dummy.possess_phantom.tooltip")
                 .contains("原版蝙蝠"));
         assertTrue(languageValue(english, dictionaryKey("possess_phantom", "entity.text"))
-                .contains("item://occultism:phantom_membrane"));
+                .contains("item://farmers_future_delight:phantom_membrane"));
         assertTrue(languageValue(chinese, dictionaryKey("possess_phantom", "entity.text"))
-                .contains("item://occultism:phantom_membrane"));
+                .contains("item://farmers_future_delight:phantom_membrane"));
         assertTrue(languageValue(english, dictionaryKey("possess_phantom", "description.text"))
-                .contains("item://occultism:phantom_membrane"));
+                .contains("item://farmers_future_delight:phantom_membrane"));
         assertTrue(languageValue(chinese, dictionaryKey("possess_phantom", "description.text"))
-                .contains("item://occultism:phantom_membrane"));
+                .contains("item://farmers_future_delight:phantom_membrane"));
         assertFalse(languageValue(english, dictionaryKey("possess_phantom", "entity.text"))
                 .contains("wind_charge"));
         assertFalse(languageValue(chinese, dictionaryKey("possess_phantom", "entity.text"))

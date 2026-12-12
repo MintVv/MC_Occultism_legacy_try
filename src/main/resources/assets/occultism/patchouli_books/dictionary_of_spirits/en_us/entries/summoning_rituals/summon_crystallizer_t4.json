@@ -7,24 +7,19 @@
     {
       "type": "text",
       "title": "Marid Crystallizer",
-      "text": "The marid crystallizer is extremely fast and efficient at multiplying gem ore output.$(br2)In this 1.12 port it can transform the local Amethyst Block into Budding Amethyst. Crying Obsidian has no 1.12 item equivalent and is not $()",
+      "text": "The marid crystallizer is extremely fast and efficient at multiplying gem ore output.$(br2)It turns Amethyst Clusters into Budding Amethyst, Obsidian into Crying Obsidian, and Echo Dust into Echo Shards. Each of these recipes yields $()",
       "anchor": "intro"
     },
     {
       "type": "text",
       "title": "Marid Crystallizer",
-      "text": "fabricated as a substitute.$(br)"
+      "text": "one item per input.$(br)"
     },
     {
       "type": "text",
       "title": "Filters",
-      "text": "This spirit already only picks up items it has recipes for.$(br)Put a $(item)list filter$() or $(item)attribute filter$() into its filter slot to further restrict which valid inputs it will take.$(br)See Spirit Filters for filter details.$()",
+      "text": "This spirit only takes items it can process. Filter supplies by item or tag on the transporter. Check JEI for minimum tiers and fixed yields.",
       "anchor": "filters"
-    },
-    {
-      "type": "text",
-      "title": "Filters",
-      "text": "$(br)"
     },
     {
       "type": "occultism:ritual",

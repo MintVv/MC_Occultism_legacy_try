@@ -13,22 +13,22 @@ public final class ModOreDictionary {
 
     public static void register() {
         OreDictionary.registerOre("oreSilver", ModBlocks.SILVER_ORE);
-        OreDictionary.registerOre("oreCopper", ModBlocks.COPPER_ORE);
+        OreDictionary.registerOre("oreCopper", FfdContent.block("copper_ore"));
         OreDictionary.registerOre("oreIesnium", ModBlocks.IESNIUM_ORE);
-        OreDictionary.registerOre("blockCopper", ModBlocks.COPPER_BLOCK);
+        OreDictionary.registerOre("blockCopper", FfdContent.block("copper_block"));
         OreDictionary.registerOre("blockCoal", Blocks.COAL_BLOCK);
         OreDictionary.registerOre("blockDiamond", Blocks.DIAMOND_BLOCK);
         OreDictionary.registerOre("blockGold", Blocks.GOLD_BLOCK);
         OreDictionary.registerOre("blockIron", Blocks.IRON_BLOCK);
         OreDictionary.registerOre("blockQuartz", Blocks.QUARTZ_BLOCK);
-        OreDictionary.registerOre("blockAmethyst", ModBlocks.AMETHYST_BLOCK);
+        OreDictionary.registerOre("blockAmethyst", FfdContent.block("amethyst_block"));
         OreDictionary.registerOre("blockSilver", ModBlocks.SILVER_BLOCK);
         OreDictionary.registerOre("blockIesnium", ModBlocks.IESNIUM_BLOCK);
-        OreDictionary.registerOre("blockNetherite", ModBlocks.IESNIUM_BLOCK);
+        OreDictionary.registerOre("blockNetherite", FfdContent.item("netherite_block"));
         OreDictionary.registerOre("blockRawSilver", ModBlocks.RAW_SILVER_BLOCK);
         OreDictionary.registerOre("blockRawIesnium", ModBlocks.RAW_IESNIUM_BLOCK);
 
-        OreDictionary.registerOre("ingotCopper", ModItems.COPPER_INGOT);
+        OreDictionary.registerOre("ingotCopper", FfdContent.item("copper_ingot"));
         OreDictionary.registerOre("ingotIron", Items.IRON_INGOT);
         OreDictionary.registerOre("ingotGold", Items.GOLD_INGOT);
         OreDictionary.registerOre("ingotSilver", ModItems.SILVER_INGOT);
@@ -101,7 +101,7 @@ public final class ModOreDictionary {
         OreDictionary.registerOre("blockGlass", Blocks.GLASS);
         OreDictionary.registerOre("gemPrismarine", new ItemStack(Items.DYE, 1, 6));
         OreDictionary.registerOre("gemLapis", new ItemStack(Items.DYE, 1, 4));
-        OreDictionary.registerOre("gemAmethyst", ModItems.SPIRIT_ATTUNED_GEM);
+        OreDictionary.registerOre("gemAmethyst", FfdContent.item("amethyst_shard"));
         OreDictionary.registerOre("gemEmerald", Items.EMERALD);
         OreDictionary.registerOre("gems", new ItemStack(Items.DYE, 1, 6));
         OreDictionary.registerOre("gems", new ItemStack(Items.DYE, 1, 4));
@@ -121,7 +121,7 @@ public final class ModOreDictionary {
         OreDictionary.registerOre("soulFireBaseBlock", Blocks.SOUL_SAND);
         OreDictionary.registerOre("magma", Blocks.MAGMA);
         OreDictionary.registerOre("netherrack", Blocks.NETHERRACK);
-        OreDictionary.registerOre("obsidianCrying", Blocks.OBSIDIAN);
+        OreDictionary.registerOre("obsidianCrying", FfdContent.item("crying_obsidian"));
         OreDictionary.registerOre("obsidian", Blocks.OBSIDIAN);
         OreDictionary.registerOre("obsidians", Blocks.OBSIDIAN);
         OreDictionary.registerOre("stone", new ItemStack(Blocks.STONE, 1, OreDictionary.WILDCARD_VALUE));
@@ -137,14 +137,14 @@ public final class ModOreDictionary {
         OreDictionary.registerOre("logs", new ItemStack(Blocks.LOG, 1, OreDictionary.WILDCARD_VALUE));
         OreDictionary.registerOre("logs", new ItemStack(Blocks.LOG2, 1, OreDictionary.WILDCARD_VALUE));
         OreDictionary.registerOre("dustEndStone", ModItems.CRUSHED_END_STONE);
-        OreDictionary.registerOre("ingotNetherite", ModItems.IESNIUM_INGOT);
+        OreDictionary.registerOre("ingotNetherite", FfdContent.item("netherite_ingot"));
         OreDictionary.registerOre("dustWitherite", ModItems.WITHERITE_DUST);
         OreDictionary.registerOre("dustDragonyst", ModItems.DRAGONYST_DUST);
         OreDictionary.registerOre("foodRawFish", new ItemStack(Items.FISH, 1, OreDictionary.WILDCARD_VALUE));
         OreDictionary.registerOre("gemPrismarine", Items.PRISMARINE_SHARD);
         OreDictionary.registerOre("crystalPrismarine", Items.PRISMARINE_CRYSTALS);
         OreDictionary.registerOre("dyeBlack", new ItemStack(Items.DYE, 1, 0));
-        OreDictionary.registerOre("shellNautilus", ModItems.NAUTILUS_SHELL);
+        OreDictionary.registerOre("shellNautilus", FfdContent.item("nautilus_shell"));
 
         registerRepairTags();
     }

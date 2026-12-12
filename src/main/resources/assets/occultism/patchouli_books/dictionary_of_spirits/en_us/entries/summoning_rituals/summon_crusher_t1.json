@@ -7,13 +7,13 @@
     {
       "type": "text",
       "title": "Crusher Spirits",
-      "text": "Crusher spirits are summoned to crush ores into dusts, effectively multiplying the metal output.$(br)   They will pick up appropriate ores and drop the resulting dusts into the world.$(br)   A spark particle effect and a crushing sound $()",
+      "text": "Crusher spirits turn ores into dust. They also accept raw iron, gold, copper and silver when registered by Farmer’s Future Delight.$(br)   They will pick up appropriate ores and drop the resulting dusts into the world.$(br)   A spark $()",
       "anchor": "about_crushers"
     },
     {
       "type": "text",
       "title": "Crusher Spirits",
-      "text": "indicate the crusher is at work.$(br)"
+      "text": "particle effect and a crushing sound indicate the crusher is at work.$(br)"
     },
     {
       "type": "text",
@@ -30,13 +30,8 @@
     {
       "type": "text",
       "title": "Filters",
-      "text": "This spirit already only picks up items it has recipes for.$(br)Put a $(item)list filter$() or $(item)attribute filter$() into its filter slot to further restrict which valid inputs it will take.$(br)See Spirit Filters for filter details.$()",
+      "text": "This spirit only takes items it can process. Filter supplies by item or tag on the transporter. Check JEI for minimum tiers and fixed yields.",
       "anchor": "filters"
-    },
-    {
-      "type": "text",
-      "title": "Filters",
-      "text": "$(br)"
     },
     {
       "type": "occultism:ritual",

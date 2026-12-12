@@ -61,13 +61,13 @@
     {
       "type": "text",
       "title": "Operation",
-      "text": "The dimensional battlefield will discard any items it cannot store, so it is important$(br)  to regularly empty the output, either manually, with hoppers or using a transporter spirit.$(br)  Interactions per side:$(br)  + Top -> input $()",
+      "text": "Clear output regularly: excess loot is lost. Each successful battle first bottles saved XP (10 per bottle), then adds this battle’s XP once. Unbottled XP is saved even when full.$(br)  Interactions per side:$(br)  + Top -> input slots (gem, $()",
       "anchor": "capabilities"
     },
     {
       "type": "text",
       "title": "Operation",
-      "text": "slots (gem, weapon, fuel);$(br)  + Bottom -> loot slots;$(br)  + Other -> all slots;$(br)"
+      "text": "weapon, fuel);$(br)  + Bottom -> loot slots;$(br)  + Other -> all slots;$(br)"
     },
     {
       "type": "text",

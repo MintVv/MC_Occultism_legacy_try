@@ -108,21 +108,21 @@ public final class ModBlocks {
     public static final Block OTHERGLASS_NATURAL = block("otherglass_natural", new BlockOtherglassNatural(), 5.0F,
             50.0F, 0);
     public static final Block DATURA_CROP = block("datura", new BlockDaturaCrop(), 0.0F, 0.0F, -1);
-    public static final Block COPPER_ORE = block("copper_ore", new BlockOre(), 3.0F, 5.0F, 1);
+    public static final Block LEGACY_COPPER_ORE = legacyBlock("copper_ore", new BlockOre(), 3.0F, 5.0F, 1);
     public static final Block SILVER_ORE = block("silver_ore", new BlockOre(), 3.0F, 5.0F, 1);
     public static final Block IESNIUM_ORE = block("iesnium_ore", new BlockOre(), 4.0F, 10.0F, 2);
     public static final Block IESNIUM_ORE_NATURAL = block("iesnium_ore_natural",
             new BlockOtherworldOreNatural(IESNIUM_ORE, Blocks.NETHERRACK, OtherworldBlockTier.TWO), 4.0F, 10.0F, 2);
-    public static final Block COPPER_BLOCK = block("copper_block", new Block(Material.IRON), 5.0F, 10.0F, 1);
+    public static final Block LEGACY_COPPER_BLOCK = legacyBlock("copper_block", new Block(Material.IRON), 5.0F, 10.0F, 1);
     public static final Block SILVER_BLOCK = block("silver_block", new Block(Material.IRON), 5.0F, 10.0F, 1);
     public static final Block RAW_SILVER_BLOCK = block("raw_silver_block", new Block(Material.IRON), 5.0F, 10.0F, 1);
     public static final Block IESNIUM_BLOCK = block("iesnium_block", new Block(Material.IRON), 5.0F, 10.0F, 2);
     public static final Block RAW_IESNIUM_BLOCK = block("raw_iesnium_block", new Block(Material.IRON), 5.0F, 10.0F, 2);
-    public static final Block BEE_NEST = block("bee_nest", new Block(Material.WOOD), 1.5F, 5.0F, 0);
-    public static final Block BELL = block("bell", new com.occultism.occultism.block.BlockBell(), 5.0F, 10.0F, 0);
-    public static final Block AMETHYST_BLOCK = block("amethyst_block", new Block(Material.ROCK), 1.5F, 5.0F, 0);
-    public static final Block BUDDING_AMETHYST = block("budding_amethyst", new Block(Material.ROCK), 1.5F, 5.0F, 0);
-    public static final Block REINFORCED_DEEPSLATE = block("reinforced_deepslate", new Block(Material.ROCK), 50.0F,
+    public static final Block LEGACY_BEE_NEST = legacyBlock("bee_nest", new Block(Material.WOOD), 1.5F, 5.0F, 0);
+    public static final Block LEGACY_BELL = legacyBlock("bell", new com.occultism.occultism.block.BlockBell(), 5.0F, 10.0F, 0);
+    public static final Block LEGACY_AMETHYST_BLOCK = legacyBlock("amethyst_block", new Block(Material.ROCK), 1.5F, 5.0F, 0);
+    public static final Block LEGACY_BUDDING_AMETHYST = legacyBlock("budding_amethyst", new Block(Material.ROCK), 1.5F, 5.0F, 0);
+    public static final Block LEGACY_REINFORCED_DEEPSLATE = legacyBlock("reinforced_deepslate", new Block(Material.ROCK), 50.0F,
             1200.0F, 2);
     public static final Block SPIRIT_FIRE = block("spirit_fire", new BlockSpiritFire(), 0.2F, 0.2F, -1);
     public static final Block OTHERSTONE_PEDESTAL = block("otherstone_pedestal", new BlockModelOnly(Material.ROCK),
@@ -416,20 +416,20 @@ public final class ModBlocks {
             OTHERFLOWER_NATURAL,
             OTHERGLASS_NATURAL,
             DATURA_CROP,
-            COPPER_ORE,
+            LEGACY_COPPER_ORE,
             SILVER_ORE,
             IESNIUM_ORE,
             IESNIUM_ORE_NATURAL,
-            COPPER_BLOCK,
+            LEGACY_COPPER_BLOCK,
             SILVER_BLOCK,
             RAW_SILVER_BLOCK,
             IESNIUM_BLOCK,
             RAW_IESNIUM_BLOCK,
-            BEE_NEST,
-            BELL,
-            AMETHYST_BLOCK,
-            BUDDING_AMETHYST,
-            REINFORCED_DEEPSLATE,
+            LEGACY_BEE_NEST,
+            LEGACY_BELL,
+            LEGACY_AMETHYST_BLOCK,
+            LEGACY_BUDDING_AMETHYST,
+            LEGACY_REINFORCED_DEEPSLATE,
             SPIRIT_FIRE,
             OTHERSTONE_PEDESTAL,
             STABLE_WORMHOLE,
@@ -691,8 +691,13 @@ public final class ModBlocks {
         return block;
     }
 
+    private static Block legacyBlock(String name, Block block, float hardness, float resistance, int harvestLevel) {
+        return block(name, block, hardness, resistance, harvestLevel).setCreativeTab(null);
+    }
+
     private static boolean skipItemBlock(Block block) {
-        return block instanceof BlockChalkGlyph
+        return FfdBlockMigration.isLegacyBlock(block)
+                || block instanceof BlockChalkGlyph
                 || block == OTHERCOBBLESTONE_DOUBLE_SLAB
                 || block == OTHERCOBBLEROCK_DOUBLE_SLAB
                 || block == OTHERSTONE_DOUBLE_SLAB

@@ -29,7 +29,6 @@ public final class ModWorldGenerator implements IWorldGenerator {
         int dimension = world.provider.getDimension();
 
         if (dimension == 0) {
-            generateOre(ModBlocks.COPPER_ORE.getDefaultState(), world, random, chunkX, chunkZ, 32, 96, 8, 12);
             generateOre(ModBlocks.SILVER_ORE.getDefaultState(), world, random, chunkX, chunkZ, 8, 48, 6, 8);
             if (random.nextInt(WorldGenOtherworldGrove.GENERATION_CHANCE) == 0) {
                 BlockPos grovePos = grovePos(random, chunkX, chunkZ);

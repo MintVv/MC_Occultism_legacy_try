@@ -1,5 +1,6 @@
 package com.occultism.occultism.mineshaft;
 
+import com.occultism.occultism.registry.FfdContent;
 import com.occultism.occultism.registry.ModBlocks;
 import com.occultism.occultism.registry.ModItems;
 import java.util.ArrayList;
@@ -139,7 +140,7 @@ public class DimensionalMineshaftRecipe {
                 .add(Blocks.COBBLESTONE, 35)
                 .add(Blocks.COAL_ORE, 20)
                 .add(Blocks.IRON_ORE, 14)
-                .add(ModBlocks.COPPER_ORE, 12)
+                .add(FfdContent.block("copper_ore"), 12)
                 .add(ModBlocks.SILVER_ORE, 6)
                 .add(Blocks.GOLD_ORE, 4)
                 .add(Blocks.REDSTONE_ORE, 3)
@@ -150,7 +151,7 @@ public class DimensionalMineshaftRecipe {
         Builder djinni = builder(ModItems.MINER_DJINNI_ORES);
         djinni.add(Blocks.COAL_ORE, 28)
                 .add(Blocks.IRON_ORE, 24)
-                .add(ModBlocks.COPPER_ORE, 22)
+                .add(FfdContent.block("copper_ore"), 22)
                 .add(ModBlocks.SILVER_ORE, 18)
                 .add(Blocks.GOLD_ORE, 12)
                 .add(Blocks.REDSTONE_ORE, 10)
@@ -162,7 +163,7 @@ public class DimensionalMineshaftRecipe {
         Builder afrit = builder(ModItems.MINER_AFRIT_DEEPS);
         afrit.add(Blocks.IRON_ORE, 18)
                 .add(Blocks.GOLD_ORE, 16)
-                .add(ModBlocks.COPPER_ORE, 12)
+                .add(FfdContent.block("copper_ore"), 12)
                 .add(ModBlocks.SILVER_ORE, 12)
                 .add(Blocks.REDSTONE_ORE, 12)
                 .add(Blocks.LAPIS_ORE, 8)

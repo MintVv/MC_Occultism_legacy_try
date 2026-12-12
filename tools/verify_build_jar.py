@@ -22,6 +22,8 @@ JAVA_MAJOR = 69
 
 REQUIRED_ENTRIES = {
     "mcmod.info",
+    "com/occultism/occultism/registry/FfdContent.class",
+    "com/occultism/occultism/registry/FfdBlockMigration.class",
     "pack.mcmeta",
     "assets/occultism/lang/en_us.lang",
     "assets/occultism/lang/zh_cn.lang",
@@ -69,7 +71,26 @@ def check(jar_name: str, failures: list[str]) -> zipfile.ZipFile:
 
     for required in sorted(REQUIRED_ENTRIES):
         if required not in names:
-            failures.append(f"{jar_name}: missing required resource {required}")
+            failures.append(f"{jar_name}: missing required entry {required}")
+
+    entries = set(names)
+    for filename in (ROOT / "src/main/resources/assets/occultism").rglob("*"):
+        if filename.suffix not in {".json", ".lang"}:
+            continue
+        entry = filename.relative_to(ROOT / "src/main/resources").as_posix()
+        if entry not in entries or jar.read(entry) != filename.read_bytes():
+            failures.append(f"{jar_name}: missing or stale resource {entry}")
+            break
+
+    ffd_entries = [n for n in names if n.startswith(("xy177/farmersfuturedelight/",
+                                                       "assets/farmers_future_delight/"))
+                   or n.endswith(".jar") and "future-delight" in n]
+    if ffd_entries:
+        failures.append(f"{jar_name}: unexpectedly bundles FFD entries {ffd_entries[:3]}")
+    if "mcmod.info" in names:
+        metadata = json.loads(jar.read("mcmod.info"))[0]
+        if "farmers_future_delight@[1.7.4,)" not in metadata.get("requiredMods", []):
+            failures.append(f"{jar_name}: missing required FFD dependency; JAR may be stale")
 
     ritual_path = "assets/occultism/rituals/rituals.json"
     if ritual_path in names:

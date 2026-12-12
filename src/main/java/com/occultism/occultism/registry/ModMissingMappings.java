@@ -18,13 +18,12 @@ import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 import net.minecraftforge.fml.common.registry.ForgeRegistries;
 
 /**
- * Silently retires registry names that older development saves still reference but that this port
- * deliberately never registered.
+ * Handles renamed registry entries, FFD item migrations and deliberately retired items in old saves.
  *
  * <p>Without this handler Forge treats those save entries as unidentified mappings: it prints a
  * missing registry entry warning, prompts the player, and forces a full world backup on every load.
  *
- * <p>The Nautilus armor family is the only such case. It depends on the modern mount equipment
+ * <p>The Nautilus armor family is the only deliberately retired set. It depends on the modern mount equipment
  * system, which has no supported 1.12 gameplay path, so as recorded in
  * {@code src/main/resources/assets/occultism/lang/en_us.lang:1498}
  * ({@code guide.occultism.dictionary.animal_armor.body}) "those armor rituals and items are
@@ -40,8 +39,8 @@ import net.minecraftforge.fml.common.registry.ForgeRegistries;
  * present in {@code src/main/java}. Both saves yielded the same eight orphans: four armor items and
  * their four ritual dummy items.
  *
- * <p>Anything not on this list is intentionally left at {@link RegistryEvent.MissingMappings.Action#DEFAULT}
- * so genuinely unexpected missing entries stay loud and visible.
+ * <p>Unexpected entries outside the retirement and replacement lists keep
+ * {@link RegistryEvent.MissingMappings.Action#DEFAULT}.
  */
 @Mod.EventBusSubscriber(modid = Tags.MOD_ID)
 public final class ModMissingMappings {
@@ -84,6 +83,14 @@ public final class ModMissingMappings {
     @SubscribeEvent
     public static void onMissingItemMappings(RegistryEvent.MissingMappings<Item> event) {
         for (RegistryEvent.MissingMappings.Mapping<Item> mapping : event.getAllMappings()) {
+            if (!Tags.MOD_ID.equals(mapping.key.getNamespace())) {
+                continue;
+            }
+            ResourceLocation replacement = ffdItemReplacement(mapping.key);
+            if (replacement != null) {
+                mapping.remap(FfdContent.item(replacement.getPath()));
+                continue;
+            }
             String renamed = RENAMED.get(mapping.key.getPath());
             if (renamed != null) {
                 Item item = ForgeRegistries.ITEMS.getValue(new ResourceLocation(Tags.MOD_ID, renamed));
@@ -97,6 +104,11 @@ public final class ModMissingMappings {
                 mapping.ignore();
             }
         }
+    }
+
+    static ResourceLocation ffdItemReplacement(ResourceLocation key) {
+        return key != null && Tags.MOD_ID.equals(key.getNamespace()) && (FfdContent.MOVED_ITEMS.contains(key.getPath())
+                || FfdContent.MOVED_BLOCKS.contains(key.getPath())) ? FfdContent.id(key.getPath()) : null;
     }
 
     /**

@@ -7,6 +7,7 @@ import java.util.Collections;
 import java.util.List;
 import java.util.function.Predicate;
 
+import com.occultism.occultism.registry.FfdContent;
 import com.occultism.occultism.registry.ModBlocks;
 import com.occultism.occultism.registry.ModItems;
 import net.minecraft.init.Blocks;
@@ -29,13 +30,15 @@ public class SpiritJobRecipe {
     private final List<String> oreInputs;
     private final ItemStack output;
     private final int minimumTier;
+    private final boolean fixedYield;
 
     private SpiritJobRecipe(SpiritJobType type, List<ItemStack> inputs, List<String> oreInputs, ItemStack output) {
-        this(type, inputs, oreInputs, output, -1);
+        this(type, inputs, oreInputs, output, -1, false);
     }
 
     private SpiritJobRecipe(SpiritJobType type, List<ItemStack> inputs, List<String> oreInputs, ItemStack output,
-            int minimumTier) {
+            int minimumTier, boolean fixedYield) {
+        this.fixedYield = fixedYield;
         this.type = type;
         this.inputs = Collections.unmodifiableList(inputs);
         this.oreInputs = Collections.unmodifiableList(oreInputs);
@@ -144,12 +147,12 @@ public class SpiritJobRecipe {
 
     private static List<SpiritJobRecipe> createCrushingRecipes() {
         List<SpiritJobRecipe> recipes = new ArrayList<>();
-        recipes.add(crushing("oreIron", new ItemStack(Blocks.IRON_ORE), new ItemStack(ModItems.IRON_DUST, 2)));
+        recipes.add(crushingOre("Iron", new ItemStack(Blocks.IRON_ORE), new ItemStack(ModItems.IRON_DUST, 2)));
         recipes.add(crushing("ingotIron", new ItemStack(Items.IRON_INGOT), new ItemStack(ModItems.IRON_DUST)));
-        recipes.add(crushing("oreGold", new ItemStack(Blocks.GOLD_ORE), new ItemStack(ModItems.GOLD_DUST, 2)));
+        recipes.add(crushingOre("Gold", new ItemStack(Blocks.GOLD_ORE), new ItemStack(ModItems.GOLD_DUST, 2)));
         recipes.add(crushing("ingotGold", new ItemStack(Items.GOLD_INGOT), new ItemStack(ModItems.GOLD_DUST)));
-        recipes.add(crushing("oreCopper", new ItemStack(ModBlocks.COPPER_ORE), new ItemStack(ModItems.COPPER_DUST, 2)));
-        recipes.add(crushing("ingotCopper", new ItemStack(ModItems.COPPER_INGOT), new ItemStack(ModItems.COPPER_DUST)));
+        recipes.add(crushingOre("Copper", new ItemStack(FfdContent.item("copper_ore")), new ItemStack(ModItems.COPPER_DUST, 2)));
+        recipes.add(crushing("ingotCopper", new ItemStack(FfdContent.item("copper_ingot")), new ItemStack(ModItems.COPPER_DUST)));
         recipes.add(crushing("oreSilver", new ItemStack(ModBlocks.SILVER_ORE), new ItemStack(ModItems.SILVER_DUST, 2)));
         recipes.add(crushing("ingotSilver", new ItemStack(ModItems.SILVER_INGOT), new ItemStack(ModItems.SILVER_DUST)));
         recipes.add(crushing("rawSilver", new ItemStack(ModItems.RAW_SILVER), new ItemStack(ModItems.SILVER_DUST, 2)));
@@ -176,7 +179,10 @@ public class SpiritJobRecipe {
         recipes.add(crushing(new ItemStack(Blocks.PACKED_ICE), new ItemStack(ModItems.CRUSHED_PACKED_ICE)));
         recipes.add(crushing("gemLapis", new ItemStack(Items.DYE, 1, 4), new ItemStack(ModItems.LAPIS_DUST)));
         recipes.add(crushing("gemEmerald", new ItemStack(Items.EMERALD), new ItemStack(ModItems.EMERALD_DUST)));
-        recipes.add(crushing(amethystInputs(), new ItemStack(ModItems.AMETHYST_DUST)));
+        recipes.add(new SpiritJobRecipe(SpiritJobType.CRUSHER, amethystInputs(), List.of("gemAmethyst"),
+                new ItemStack(ModItems.AMETHYST_DUST), -1, true));
+        recipes.add(new SpiritJobRecipe(SpiritJobType.CRUSHER, List.of(new ItemStack(FfdContent.item("echo_shard"))),
+                List.of(), new ItemStack(ModItems.ECHO_DUST), SpiritTier.MARID.getJobTier(), true));
         recipes.add(crushing("enderpearl", new ItemStack(Items.ENDER_PEARL), new ItemStack(ModItems.ECHO_DUST)));
         // Upstream crushes otherstone/otherrock into their cobbled forms.
         recipes.add(crushing(new ItemStack(ModBlocks.OTHERSTONE), new ItemStack(ModBlocks.OTHERCOBBLESTONE)));
@@ -196,15 +202,21 @@ public class SpiritJobRecipe {
                 new ItemStack(Blocks.PACKED_ICE)));
         recipes.add(crystallize("dustLapis", new ItemStack(ModItems.LAPIS_DUST), new ItemStack(Items.DYE, 1, 4)));
         recipes.add(crystallize("dustEmerald", new ItemStack(ModItems.EMERALD_DUST), new ItemStack(Items.EMERALD)));
-        recipes.add(crystallize("dustAmethyst", new ItemStack(ModItems.AMETHYST_DUST),
-                new ItemStack(ModItems.SPIRIT_ATTUNED_GEM)));
-        recipes.add(crystallize("dustEcho", new ItemStack(ModItems.ECHO_DUST), new ItemStack(Items.ENDER_PEARL)));
+        recipes.add(new SpiritJobRecipe(SpiritJobType.CRYSTALLIZER, List.of(new ItemStack(ModItems.AMETHYST_DUST)),
+                List.of("dustAmethyst"), new ItemStack(FfdContent.item("amethyst_shard")), -1, true));
+        recipes.add(crystallize(SpiritTier.DJINNI.getJobTier(), new ItemStack(FfdContent.item("amethyst_block")),
+                new ItemStack(FfdContent.item("amethyst_shard"), 4)));
+        recipes.add(crystallize(SpiritTier.DJINNI.getJobTier(), new ItemStack(Blocks.QUARTZ_BLOCK), new ItemStack(Items.QUARTZ, 4)));
         recipes.add(crystallize("oreLapis", new ItemStack(Blocks.LAPIS_ORE), new ItemStack(Items.DYE, 6, 4)));
         recipes.add(crystallize("oreEmerald", new ItemStack(Blocks.EMERALD_ORE), new ItemStack(Items.EMERALD, 2)));
         recipes.add(crystallize("oreDiamond", new ItemStack(Blocks.DIAMOND_ORE), new ItemStack(Items.DIAMOND, 2)));
         recipes.add(crystallize("oreQuartz", new ItemStack(Blocks.QUARTZ_ORE), new ItemStack(Items.QUARTZ, 2)));
-        recipes.add(crystallize(SpiritTier.MARID.getJobTier(), new ItemStack(ModBlocks.AMETHYST_BLOCK),
-                new ItemStack(ModBlocks.BUDDING_AMETHYST)));
+        recipes.add(crystallize(SpiritTier.MARID.getJobTier(), new ItemStack(FfdContent.item("amethyst_cluster")),
+                new ItemStack(FfdContent.item("budding_amethyst"))));
+        recipes.add(crystallize(SpiritTier.MARID.getJobTier(), new ItemStack(Blocks.OBSIDIAN),
+                new ItemStack(FfdContent.item("crying_obsidian"))));
+        recipes.add(new SpiritJobRecipe(SpiritJobType.CRYSTALLIZER, List.of(new ItemStack(ModItems.ECHO_DUST)),
+                List.of("dustEcho"), new ItemStack(FfdContent.item("echo_shard")), SpiritTier.MARID.getJobTier(), true));
         return Collections.unmodifiableList(recipes);
     }
 
@@ -212,11 +224,16 @@ public class SpiritJobRecipe {
         return Arrays.asList(
                 new ItemStack(ModItems.SPIRIT_ATTUNED_GEM),
                 new ItemStack(ModBlocks.SPIRIT_ATTUNED_CRYSTAL),
-                new ItemStack(ModBlocks.AMETHYST_BLOCK));
+                new ItemStack(FfdContent.item("amethyst_shard")),
+                new ItemStack(FfdContent.item("amethyst_block")));
+    }
+
+    private static SpiritJobRecipe crushingOre(String metal, ItemStack input, ItemStack output) {
+        return new SpiritJobRecipe(SpiritJobType.CRUSHER, List.of(input), List.of("ore" + metal, "raw" + metal), output);
     }
 
     private static SpiritJobRecipe crushing(ItemStack input, ItemStack output) {
-        return crushing(Collections.singletonList(input), output);
+        return new SpiritJobRecipe(SpiritJobType.CRUSHER, List.of(input), List.of(), output);
     }
 
     private static SpiritJobRecipe crushing(String oreName, ItemStack displayInput, ItemStack output) {
@@ -224,18 +241,12 @@ public class SpiritJobRecipe {
                 Collections.singletonList(oreName), output);
     }
 
-    private static SpiritJobRecipe crushing(List<ItemStack> inputs, ItemStack output) {
-        return new SpiritJobRecipe(SpiritJobType.CRUSHER, inputs, Collections.emptyList(), output);
-    }
-
-    private static SpiritJobRecipe crystallize(ItemStack input, ItemStack output) {
-        return new SpiritJobRecipe(SpiritJobType.CRYSTALLIZER, Collections.singletonList(input),
-                Collections.emptyList(), output);
+    public boolean hasFixedYield() {
+        return this.fixedYield;
     }
 
     private static SpiritJobRecipe crystallize(int minimumTier, ItemStack input, ItemStack output) {
-        return new SpiritJobRecipe(SpiritJobType.CRYSTALLIZER, Collections.singletonList(input),
-                Collections.emptyList(), output, minimumTier);
+        return new SpiritJobRecipe(SpiritJobType.CRYSTALLIZER, List.of(input), List.of(), output, minimumTier, true);
     }
 
     private static SpiritJobRecipe crystallize(String oreName, ItemStack displayInput, ItemStack output) {

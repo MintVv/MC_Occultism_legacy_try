@@ -3,6 +3,7 @@ package com.occultism.occultism.ritual;
 import java.util.Locale;
 
 import com.occultism.occultism.entity.EntityPossessedBee;
+import com.occultism.occultism.registry.FfdContent;
 
 import net.minecraft.entity.EntityList;
 import net.minecraft.entity.EntityLivingBase;
@@ -57,8 +58,12 @@ public class RitualSacrifice {
             case "c:spiders":
                 return entity instanceof EntitySpider;
             case "c:squids":
-            case "c:fish":
                 return entity instanceof EntitySquid;
+            case "c:fish":
+                return switch (ffdPath(entity)) {
+                    case "cod", "salmon", "pufferfish", "tropical_fish" -> true;
+                    default -> false;
+                };
             case "occultism:cubemob":
                 return entity instanceof EntitySlime || entity instanceof EntityMagmaCube;
             case "c:endermen":
@@ -72,9 +77,9 @@ public class RitualSacrifice {
             case "c:armadillos":
                 return entity instanceof EntityAnimal;
             case "c:bees":
-                return entity instanceof EntityBat || entity instanceof EntityPossessedBee;
+                return "bee".equals(ffdPath(entity));
             case "c:goats":
-                return entity instanceof EntityAnimal;
+                return "goat".equals(ffdPath(entity));
             case "c:pigs":
                 return entity instanceof EntityPig;
             case "c:chickens":
@@ -91,19 +96,16 @@ public class RitualSacrifice {
             case "c:golems/snow":
                 return entity instanceof EntitySnowman;
             case "c:wardens":
+                return "warden".equals(ffdPath(entity));
             case "c:ravagers":
-                // Neither Warden nor Ravager exists in 1.12. Do not broaden these modern tags
-                // to every hostile mob; that would consume unrelated entities in misc rituals.
-                return false;
+                return "ravager".equals(ffdPath(entity));
             case "c:bats":
                 return entity instanceof EntityBat;
             case "occultism:flying_passive":
-                // The 1.20 tag is bat, parrot, bee and allay. 1.12 has no vanilla bee/allay;
-                // keep the local matcher strict so Familiar or possessed substitutes cannot be consumed.
+                String path = ffdPath(entity);
                 return entity instanceof EntityBat && !(entity instanceof EntityPossessedBee)
-                        || entity instanceof EntityParrot;
+                        || entity instanceof EntityParrot || "bee".equals(path) || "allay".equals(path);
             case "occultism:warden_sacrifice":
-                // Axolotl is absent in 1.12; squid is the explicit local aquatic sacrifice.
                 return entity instanceof EntitySquid;
             case "c:vex":
                 return entity instanceof EntityVex;
@@ -114,6 +116,11 @@ public class RitualSacrifice {
             default:
                 return this.matchesRegistryName(entity, normalizedTag);
         }
+    }
+
+    private static String ffdPath(EntityLivingBase entity) {
+        ResourceLocation key = EntityList.getKey(entity);
+        return key != null && FfdContent.MOD_ID.equals(key.getNamespace()) ? key.getPath() : "";
     }
 
     public String getTag() {

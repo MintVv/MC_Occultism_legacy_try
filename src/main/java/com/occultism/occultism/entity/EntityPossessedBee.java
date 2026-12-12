@@ -1,9 +1,9 @@
 package com.occultism.occultism.entity;
 
+import com.occultism.occultism.registry.FfdContent;
 import javax.annotation.Nullable;
 
 import com.occultism.occultism.registry.ModItems;
-import com.occultism.occultism.registry.ModBlocks;
 
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityLivingBase;
@@ -149,6 +149,7 @@ public class EntityPossessedBee extends EntityBat {
 
     @Nullable
     private BlockPos findNearestBeeNest() {
+        var hive = FfdContent.block("bee_nest");
         BlockPos nearest = null;
         double nearestDistanceSq = Double.MAX_VALUE;
         int centerX = MathHelper.floor(this.posX);
@@ -158,7 +159,7 @@ public class EntityPossessedBee extends EntityBat {
             for (int y = centerY - 4; y <= centerY + 4; y++) {
                 for (int z = centerZ - 8; z <= centerZ + 8; z++) {
                     BlockPos candidate = new BlockPos(x, y, z);
-                    if (this.world.getBlockState(candidate).getBlock() != ModBlocks.BEE_NEST) {
+                    if (!this.world.isBlockLoaded(candidate) || this.world.getBlockState(candidate).getBlock() != hive) {
                         continue;
                     }
                     double distanceSq = this.getDistanceSq(candidate);

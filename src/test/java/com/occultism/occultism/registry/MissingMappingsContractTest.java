@@ -69,7 +69,7 @@ class MissingMappingsContractTest {
     @Test
     void namesOutsideTheListAndOutsideTheModNamespaceAreLeftAlone() {
         assertFalse(ModMissingMappings.isRetiredItem(null));
-        // Still-registered items and unrelated missing entries must keep Forge's default handling.
+        // Replacements and unrelated entries must never be treated as retired.
         assertFalse(ModMissingMappings.isRetiredItem(new ResourceLocation(Tags.MOD_ID, "nautilus_shell")));
         assertFalse(ModMissingMappings.isRetiredItem(
                 new ResourceLocation(Tags.MOD_ID, "ritual_dummy/misc_copper_horse_armor")));
@@ -136,13 +136,31 @@ class MissingMappingsContractTest {
     }
 
     @Test
+    void onlyTheTenReplacedOccultismItemIdsMapToFfd() {
+        Set<String> moved = Set.of("amethyst_block", "bee_nest", "bell", "budding_amethyst", "copper_block",
+                "copper_ore", "reinforced_deepslate", "copper_ingot", "nautilus_shell", "phantom_membrane");
+        Set<String> configured = new HashSet<>(FfdContent.MOVED_BLOCKS);
+        configured.addAll(FfdContent.MOVED_ITEMS);
+        assertEquals(moved, configured);
+        for (String path : moved) {
+            assertEquals(new ResourceLocation("farmers_future_delight", path),
+                    ModMissingMappings.ffdItemReplacement(new ResourceLocation(Tags.MOD_ID, path)));
+            assertNull(ModMissingMappings.ffdItemReplacement(new ResourceLocation("othermod", path)));
+            assertNull(ModMissingMappings.ffdItemReplacement(new ResourceLocation("farmers_future_delight", path)));
+        }
+        for (String path : Set.of("copper_nugget", "copper_horse_armor", "netherite_scrap", "iron_nautilus_armor")) {
+            assertNull(ModMissingMappings.ffdItemReplacement(new ResourceLocation(Tags.MOD_ID, path)));
+        }
+    }
+
+    @Test
     void noNautilusArmorItemOrRitualRemainsInCurrentData() throws Exception {
         String items = readSource("src", "main", "java", "com", "occultism", "occultism", "registry",
                 "ModItems.java");
         assertFalse(items.contains("nautilus_armor"),
                 "nautilus armor items are intentionally not registered");
-        assertTrue(items.contains("NAUTILUS_SHELL = item(\"nautilus_shell\")"),
-                "the unrelated nautilus shell item must stay registered");
+        assertEquals(FfdContent.id("nautilus_shell"),
+                ModMissingMappings.ffdItemReplacement(new ResourceLocation(Tags.MOD_ID, "nautilus_shell")));
 
         String rituals = readSource("src", "main", "resources", "assets", "occultism", "rituals", "rituals.json");
         assertFalse(rituals.contains("nautilus_armor"),

@@ -1,5 +1,6 @@
 package com.occultism.occultism.ritual;
 
+import com.occultism.occultism.registry.FfdContent;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
@@ -463,7 +464,7 @@ class RitualDispatchTest {
             assertEquals(1, activation.getStackInSlot(0).getCount());
 
             var offerings = new ArrayList<TileEntitySacrificialBowl>();
-            Item[] metals = {Items.IRON_INGOT, Items.GOLD_INGOT, ModItems.COPPER_INGOT, ModItems.SILVER_INGOT};
+            Item[] metals = {Items.IRON_INGOT, Items.GOLD_INGOT, FfdContent.item("copper_ingot"), ModItems.SILVER_INGOT};
             var blocks = List.of(ModBlocks.SACRIFICIAL_BOWL, ModBlocks.DARK_SACRIFICIAL_BOWL,
                     ModBlocks.COPPER_SACRIFICIAL_BOWL, ModBlocks.SILVER_SACRIFICIAL_BOWL);
             for (int i = 0; i < metals.length; i++) {

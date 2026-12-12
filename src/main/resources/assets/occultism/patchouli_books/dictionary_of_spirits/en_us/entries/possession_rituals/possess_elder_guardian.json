@@ -1,6 +1,6 @@
 {
   "name": "Possessed Elder Guardian",
-  "icon": "occultism:nautilus_shell",
+  "icon": "farmers_future_delight:nautilus_shell",
   "category": "possession_rituals",
   "sortnum": 14,
   "pages": [
@@ -13,7 +13,7 @@
     {
       "type": "text",
       "title": "",
-      "text": "$(bold)Drops$(): 2-4x $(item)Nautilus Shell$()$(br)Also common Elder Guardian loot;$(br)"
+      "text": "$(bold)Drops$(): 2-4x $(item)nautilus shell$()$(br)Also common Elder Guardian loot;$(br)"
     },
     {
       "type": "occultism:ritual",
@@ -23,7 +23,7 @@
     {
       "type": "text",
       "title": "",
-      "text": "In this ritual a $(#ad03fc)Elder Guardian$() is spawned using the life energy of a $(#ad03fc)Fish$() and immediately possessed by the summoned $(#ad03fc)Afrit$(). The $(#ad03fc)Possessed Elder Guardian$() drops 2-4 $(item)Nautilus Shell$() as well as loot available from an Elder Guardian in 1.12.$()",
+      "text": "In this ritual a $(#ad03fc)Elder Guardian$() is spawned using the life energy of a $(#ad03fc)Fish$() and immediately possessed by the summoned $(#ad03fc)Afrit$(). The $(#ad03fc)Possessed Elder Guardian$() drops 2-4 $(item)nautilus shell$() as well as loot available from an Elder Guardian in 1.12.$()",
       "anchor": "description"
     },
     {

@@ -7,9 +7,9 @@ import com.occultism.occultism.item.ItemSoulShard;
 import com.occultism.occultism.registry.ModBlocks;
 import com.occultism.occultism.registry.ModItems;
 import com.occultism.occultism.util.InventoryAccess;
+import java.lang.reflect.Method;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.UUID;
 import javax.annotation.Nullable;
 import net.minecraft.enchantment.EnchantmentHelper;
 import net.minecraft.entity.Entity;
@@ -38,11 +38,13 @@ import net.minecraft.util.text.ITextComponent;
 import net.minecraft.util.text.TextComponentTranslation;
 import net.minecraft.world.WorldServer;
 import net.minecraftforge.common.MinecraftForge;
+import net.minecraftforge.event.ForgeEventFactory;
 import net.minecraftforge.common.capabilities.Capability;
-import net.minecraftforge.common.util.FakePlayer;
 import net.minecraftforge.common.util.FakePlayerFactory;
 import net.minecraftforge.event.entity.living.LivingDropsEvent;
+import net.minecraftforge.fml.common.eventhandler.EventPriority;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
+import net.minecraftforge.event.entity.living.LivingDeathEvent;
 import net.minecraftforge.items.CapabilityItemHandler;
 import net.minecraftforge.items.IItemHandler;
 import net.minecraftforge.items.IItemHandlerModifiable;
@@ -64,11 +66,28 @@ public class TileEntityDimensionalBattlefield extends TileEntity implements ITic
     private static final String TAG_ENTITY = "OccultismEntity";
     private static final String TAG_ENTITY_ID = "EntityId";
     private static final int MAX_LUCK = 16;
+    private static final int XP_PER_BOTTLE = 10;
+    private static final Method EXPERIENCE_POINTS = livingMethod("getExperiencePoints", "func_70693_a", EntityPlayer.class);
+    private static final Method CAN_DROP_LOOT = livingMethod("canDropLoot", "func_146066_aG");
+
+    private static Method livingMethod(String mcp, String srg, Class<?>... parameters) {
+        for (String name : List.of(mcp, srg)) {
+            try {
+                Method method = EntityLivingBase.class.getDeclaredMethod(name, parameters);
+                method.setAccessible(true);
+                return method;
+            } catch (NoSuchMethodException ignored) {
+            }
+        }
+        throw new IllegalStateException("Missing EntityLivingBase method: " + mcp + " / " + srg);
+    }
 
     private NonNullList<ItemStack> stacks = NonNullList.withSize(SLOT_COUNT, ItemStack.EMPTY);
     private int battleTime;
     private int maxBattleTime;
     private int fuelCost;
+    private long storedExperience;
+    private boolean completingBattle;
     private final IItemHandlerModifiable itemHandlerTop = new SidedInvWrapper(this, EnumFacing.UP);
     private final IItemHandlerModifiable itemHandlerBottom = new SidedInvWrapper(this, EnumFacing.DOWN);
     private final IItemHandlerModifiable itemHandlerSide = new SidedInvWrapper(this, EnumFacing.NORTH);
@@ -77,7 +96,7 @@ public class TileEntityDimensionalBattlefield extends TileEntity implements ITic
 
     @Override
     public void update() {
-        if (this.world == null || this.world.isRemote) {
+        if (this.world == null || this.world.isRemote || this.completingBattle) {
             return;
         }
 
@@ -114,9 +133,17 @@ public class TileEntityDimensionalBattlefield extends TileEntity implements ITic
 
         this.battleTime--;
         if (this.battleTime <= 0) {
-            this.completeBattle(soul, weapon);
-            this.maxBattleTime = this.getMaxBattleTime(target, weapon);
-            this.battleTime = this.maxBattleTime;
+            this.completingBattle = true;
+            try {
+                if (this.completeBattle(soul, weapon)) {
+                    this.maxBattleTime = this.getMaxBattleTime(target, weapon);
+                    this.battleTime = this.maxBattleTime;
+                } else {
+                    this.resetBattle();
+                }
+            } finally {
+                this.completingBattle = false;
+            }
         }
 
         if (this.world.getTotalWorldTime() % 20L == 0L) {
@@ -124,68 +151,107 @@ public class TileEntityDimensionalBattlefield extends TileEntity implements ITic
         }
     }
 
-    private void completeBattle(ItemStack soul, ItemStack weapon) {
+    private boolean completeBattle(ItemStack soul, ItemStack weapon) {
         EntityLivingBase target = this.createLivingEntity(soul);
         if (target == null) {
-            this.resetBattle();
-            return;
+            return false;
         }
 
         int rolls = this.getRolls(soul);
         for (int i = 0; i < rolls; i++) {
-            for (ItemStack drop : this.captureDrops(target, weapon)) {
-                this.outputStack(drop);
+            if (i > 0) {
+                target = this.createLivingEntity(soul);
+                if (target == null) {
+                    break;
+                }
             }
-            target = this.createLivingEntity(soul);
-            if (target == null) {
+            BattleDrops captured = this.captureDrops(target, weapon, i == 0);
+            if (!captured.defeated()) {
+                if (i == 0) {
+                    return false;
+                }
                 break;
             }
+            if (i == 0) {
+                this.settleExperience(captured.experience());
+            }
+            for (ItemStack drop : captured.items()) {
+                this.outputStack(drop);
+            }
         }
-
         this.consumeFuelOrSoul(soul);
         this.damageWeapon(weapon);
         this.markDirty();
+        return true;
     }
 
-    private List<ItemStack> captureDrops(EntityLivingBase target, ItemStack weapon) {
-        List<ItemStack> drops = new ArrayList<>();
-        if (!(this.world instanceof WorldServer)) {
-            return drops;
+    BattleDrops captureDrops(EntityLivingBase target, ItemStack weapon, boolean awardExperience) {
+        if (!(this.world instanceof WorldServer serverWorld)) {
+            return new BattleDrops(List.of(), false, 0);
         }
-        FakePlayer fakePlayer = FakePlayerFactory.getMinecraft((WorldServer) this.world);
+        return this.captureDropsWithPlayer(target, weapon, FakePlayerFactory.getMinecraft(serverWorld), awardExperience);
+    }
+
+    private BattleDrops captureDropsWithPlayer(EntityLivingBase target, ItemStack weapon, EntityPlayer attacker,
+            boolean awardExperience) {
         ItemStack weaponCopy = weapon.copy();
         weaponCopy.setCount(1);
-        fakePlayer.setHeldItem(EnumHand.MAIN_HAND, weaponCopy);
-        fakePlayer.setPosition(this.pos.getX() + 0.5D, this.pos.getY() + 0.5D, this.pos.getZ() + 0.5D);
-
+        ItemStack previous = attacker.getHeldItemMainhand();
+        double x = attacker.posX, y = attacker.posY, z = attacker.posZ;
         target.dimension = this.world.provider.getDimension();
         target.setPosition(this.pos.getX() + 0.5D, this.pos.getY() + 0.5D, this.pos.getZ() + 0.5D);
         target.setHealth(Math.max(1.0F, target.getMaxHealth()));
 
-        DropCapture capture = new DropCapture(target);
+        DamageSource hit = DamageSource.causePlayerDamage(attacker);
+        DropCapture capture = new DropCapture(target, hit);
         MinecraftForge.EVENT_BUS.register(capture);
         try {
-            target.attackEntityFrom(DamageSource.causePlayerDamage(fakePlayer), Float.MAX_VALUE);
+            attacker.setHeldItem(EnumHand.MAIN_HAND, weaponCopy);
+            attacker.setPosition(target.posX, target.posY, target.posZ);
+            boolean accepted = target.attackEntityFrom(hit, Float.MAX_VALUE);
+            return capture.finish(accepted, attacker, awardExperience);
         } finally {
             MinecraftForge.EVENT_BUS.unregister(capture);
+            attacker.setHeldItem(EnumHand.MAIN_HAND, previous);
+            attacker.setPosition(x, y, z);
         }
-        for (EntityItem item : capture.getDrops()) {
-            if (!item.getItem().isEmpty()) {
-                drops.add(item.getItem().copy());
-            }
-        }
-        return drops;
     }
 
-    private void outputStack(ItemStack stack) {
-        if (stack.isEmpty()) {
-            return;
+    private static int getKillExperience(EntityLivingBase target, EntityPlayer attacker) {
+        if (!target.world.getGameRules().getBoolean("doMobLoot")) {
+            return 0;
         }
+        try {
+            if (!(boolean) CAN_DROP_LOOT.invoke(target)) {
+                return 0;
+            }
+            int reward = (int) EXPERIENCE_POINTS.invoke(target, attacker);
+            return Math.max(0, ForgeEventFactory.getExperienceDrop(target, attacker, reward));
+        } catch (ReflectiveOperationException e) {
+            throw new IllegalStateException("Could not read the battlefield target's experience reward", e);
+        }
+    }
+
+    void settleExperience(int earned) {
+        int available = (int) Math.min(this.storedExperience / XP_PER_BOTTLE, Items.EXPERIENCE_BOTTLE.getItemStackLimit());
+        if (available > 0) {
+            ItemStack remaining = this.outputStack(new ItemStack(Items.EXPERIENCE_BOTTLE, available));
+            int delivered = available - remaining.getCount();
+            this.storedExperience -= (long) delivered * XP_PER_BOTTLE;
+        }
+        this.storedExperience = addExperience(this.storedExperience, earned);
+    }
+
+    static long addExperience(long stored, int earned) {
+        if (earned <= 0) {
+            return Math.max(0L, stored);
+        }
+        return stored > Long.MAX_VALUE - earned ? Long.MAX_VALUE : stored + earned;
+    }
+
+    private ItemStack outputStack(ItemStack stack) {
         ItemStack remaining = this.tryOutputToExtractor(stack);
-        if (!remaining.isEmpty()) {
-            remaining = this.insertIntoOutputSlots(remaining);
-        }
-        // Upstream battlefield semantics discard overflow. The comparator helps automate pausing before this happens.
+        return remaining.isEmpty() ? ItemStack.EMPTY : this.insertIntoOutputSlots(remaining);
     }
 
     private ItemStack tryOutputToExtractor(ItemStack stack) {
@@ -195,7 +261,9 @@ public class TileEntityDimensionalBattlefield extends TileEntity implements ITic
 
     @Nullable
     private TileEntity getExtractorOutputTarget() {
-        if (this.world.getBlockState(this.pos.down()).getBlock() != ModBlocks.DIMENSIONAL_EXTRACTOR) {
+        if (this.world == null || !this.world.isBlockLoaded(this.pos.down())
+                || this.world.getBlockState(this.pos.down()).getBlock() != ModBlocks.DIMENSIONAL_EXTRACTOR
+                || !this.world.isBlockLoaded(this.pos.down(2))) {
             return null;
         }
         TileEntity tile = this.world.getTileEntity(this.pos.down(2));
@@ -422,6 +490,7 @@ public class TileEntityDimensionalBattlefield extends TileEntity implements ITic
         compound.setInteger("BattleTime", this.battleTime);
         compound.setInteger("MaxBattleTime", this.maxBattleTime);
         compound.setInteger("FuelCost", this.fuelCost);
+        compound.setLong("StoredExperience", this.storedExperience);
         return compound;
     }
 
@@ -433,6 +502,7 @@ public class TileEntityDimensionalBattlefield extends TileEntity implements ITic
         this.battleTime = compound.getInteger("BattleTime");
         this.maxBattleTime = compound.getInteger("MaxBattleTime");
         this.fuelCost = compound.getInteger("FuelCost");
+        this.storedExperience = Math.max(0L, compound.getLong("StoredExperience"));
     }
 
     @Override
@@ -638,26 +708,45 @@ public class TileEntityDimensionalBattlefield extends TileEntity implements ITic
         return slots;
     }
 
-    private static final class DropCapture {
+    record BattleDrops(List<ItemStack> items, boolean defeated, int experience) { }
 
-        private final UUID targetId;
-        private final List<EntityItem> drops = new ArrayList<>();
+    public static final class DropCapture {
+        private final EntityLivingBase target;
+        private final DamageSource hit;
+        private LivingDeathEvent death;
+        private final List<ItemStack> drops = new ArrayList<>();
 
-        private DropCapture(EntityLivingBase target) {
-            this.targetId = target.getUniqueID();
+        DropCapture(EntityLivingBase target, DamageSource hit) {
+            this.target = target;
+            this.hit = hit;
         }
 
-        @SubscribeEvent
+        @SubscribeEvent(priority = EventPriority.LOWEST, receiveCanceled = true)
+        public void onLivingDeath(LivingDeathEvent event) {
+            if (event.getEntityLiving() == this.target && event.getSource() == this.hit) {
+                this.death = event;
+            }
+        }
+
+        @SubscribeEvent(priority = EventPriority.LOWEST)
         public void onLivingDrops(LivingDropsEvent event) {
-            if (!this.targetId.equals(event.getEntityLiving().getUniqueID())) {
+            if (event.getEntityLiving() != this.target || event.getSource() != this.hit || event.isCanceled()) {
                 return;
             }
-            this.drops.addAll(event.getDrops());
+            for (EntityItem item : event.getDrops()) {
+                if (!item.getItem().isEmpty()) {
+                    this.drops.add(item.getItem().copy());
+                }
+            }
             event.setCanceled(true);
         }
 
-        private List<EntityItem> getDrops() {
-            return this.drops;
+        BattleDrops finish(boolean hitAccepted, EntityPlayer attacker, boolean awardExperience) {
+            if (!hitAccepted || this.death == null || this.death.isCanceled() || this.target.getHealth() > 0.0F) {
+                return new BattleDrops(List.of(), false, 0);
+            }
+            int experience = awardExperience ? getKillExperience(this.target, attacker) : 0;
+            return new BattleDrops(List.copyOf(this.drops), true, experience);
         }
     }
 }

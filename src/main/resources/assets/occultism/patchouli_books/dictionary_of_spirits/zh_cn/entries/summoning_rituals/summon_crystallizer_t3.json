@@ -12,14 +12,9 @@
     },
     {
       "type": "text",
-      "title": "Filters",
-      "text": "This spirit already only picks up items it has recipes for.$(br)Put a $(item)list filter$() or $(item)attribute filter$() into its filter slot to further restrict which valid inputs it will take.$(br)See Spirit Filters for filter details.$()",
+      "title": "过滤器",
+      "text": "这种魔灵只拾取自己能加工的物品。自动化时，可通过搬运工的物品或标签过滤设置限制原料。加工前请查看 JEI 中的最低阶级和固定产量提示。",
       "anchor": "filters"
-    },
-    {
-      "type": "text",
-      "title": "Filters",
-      "text": "$(br)"
     },
     {
       "type": "occultism:ritual",

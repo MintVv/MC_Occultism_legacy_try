@@ -39,12 +39,12 @@
     {
       "type": "crafting",
       "recipe": "occultism:netherite_scrap_dust",
-      "text": "1.12 compatibility recipe."
+      "text": "Recipe."
     },
     {
       "type": "crafting",
       "recipe": "occultism:netherite_dust",
-      "text": "1.12 compatibility recipe."
+      "text": "Recipe."
     }
   ]
 }

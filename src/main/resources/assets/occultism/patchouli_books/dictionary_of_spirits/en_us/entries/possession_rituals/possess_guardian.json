@@ -1,6 +1,6 @@
 {
   "name": "Possessed Guardian",
-  "icon": "minecraft:prismarine_shard",
+  "icon": "farmers_future_delight:tube_coral",
   "category": "possession_rituals",
   "sortnum": 12,
   "pages": [
@@ -23,13 +23,13 @@
     {
       "type": "text",
       "title": "",
-      "text": "In this ritual an $(#ad03fc)afrit$() will possess a $(#ad03fc)Guardian$(),$(br)harvesting energy from warm seas, corals are infused into the guardians internal structure.$(br2) Drops:$(br)  + $(item)sea pickle$() or $(item)kelp$();$(br)  + $(item)prismarine $()",
+      "text": "In this ritual an $(#ad03fc)afrit$() will possess a $(#ad03fc)Guardian$(),$(br)harvesting energy from warm seas, corals are infused into the guardians internal structure.$(br2) Drops:$(br)  + $(item)sea pickle$() or $(item)kelp$();$(br)  + $(item)tube coral$(), $(item)$()",
       "anchor": "description"
     },
     {
       "type": "text",
       "title": "",
-      "text": "shard$(), $(item)brain coral$(), $(item)bubble coral$(),$(br)  $(item)fire coral$(), $(item)horn coral$() (all also in block and fan version)$(br)  + $(item)prismarine shard$(), $(item)prismarine crystals$();$(br)"
+      "text": "brain coral$(), $(item)bubble coral$(),$(br)  $(item)fire coral$(), $(item)horn coral$() (all also in block and fan version)$(br)  + $(item)prismarine shard$(), $(item)prismarine crystals$();$(br)"
     }
   ]
 }

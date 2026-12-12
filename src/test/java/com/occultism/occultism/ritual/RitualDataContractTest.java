@@ -39,7 +39,8 @@ class RitualDataContractTest {
     }
 
     @Test
-    void everyEntityTagHasA12CompatibleMapping() throws IOException {
+    void everyEntityTagHasA12CompatibleMapping() throws Exception {
+        RitualBundleLoadTest.bootstrap();
         Set<ResourceLocation> checkedTags = new HashSet<>();
         for (JsonElement element : loadRituals()) {
             JsonObject ritual = element.getAsJsonObject();

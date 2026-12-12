@@ -9,18 +9,24 @@ import java.io.InputStreamReader;
 import java.lang.reflect.Field;
 import java.lang.reflect.Modifier;
 import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
 import java.util.HashSet;
+import java.util.List;
+import java.util.Locale;
 import java.util.Set;
 
 import com.google.gson.JsonElement;
 import com.google.gson.JsonParser;
+import com.occultism.occultism.registry.FfdContent;
 import com.occultism.occultism.registry.ModBlocks;
 import com.occultism.occultism.registry.ModItems;
+import com.occultism.occultism.registry.ModOreDictionary;
 import net.minecraft.block.Block;
+import net.minecraft.block.material.Material;
 import net.minecraft.init.Bootstrap;
-import net.minecraft.init.Items;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemBlock;
+import net.minecraft.util.ResourceLocation;
 import net.minecraftforge.fml.common.registry.ForgeRegistries;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
@@ -42,12 +48,28 @@ public class RitualBundleLoadTest {
         Bootstrap.register();
         withRegistryUnlocked(() -> {
             try {
+                registerFfdFixtures();
                 registerModItems();
                 registerModBlockItems();
             } catch (Exception exception) {
                 throw new IllegalStateException(exception);
             }
         });
+    }
+
+    @Test
+    void theRequiredFfdFixturesResolveWithoutLocalItemDuplicates() {
+        FfdContent.validateRegistrations();
+        for (String path : FfdContent.requiredItemPaths()) {
+            assertEquals(FfdContent.id(path), FfdContent.item(path).getRegistryName());
+            var previous = new ResourceLocation("occultism", path);
+            if (FfdContent.MOVED_BLOCKS.contains(path) || FfdContent.MOVED_ITEMS.contains(path)) {
+                assertFalse(Item.REGISTRY.containsKey(previous), "Duplicate item: " + previous);
+            }
+            if (FfdContent.MOVED_BLOCKS.contains(path)) {
+                assertTrue(ForgeRegistries.BLOCKS.containsKey(previous), "Missing legacy block: " + previous);
+            }
+        }
     }
 
     @Test
@@ -82,6 +104,59 @@ public class RitualBundleLoadTest {
         }
     }
 
+    @Test
+    void randomAnimalRitualsIncludeOnlyRegisteredFfdSpecies() {
+        RitualRecipeManager.load();
+        int checked = 0;
+        for (var ritual : RitualRecipeManager.getDefinitions()) {
+            var summon = ritual.getEntityToSummon();
+            if (summon == null || !summon.isTagBased()) {
+                continue;
+            }
+            var pool = summon.getEntityIds();
+            for (var id : pool) {
+                if (FfdContent.MOD_ID.equals(id.getNamespace())) {
+                    assertTrue(ForgeRegistries.ENTITIES.containsKey(id), id.toString());
+                }
+            }
+            switch (summon.getEntityTagId().getPath()) {
+                case "random_animals_water" -> {
+                    assertTrue(pool.contains(FfdContent.id("salmon")));
+                    assertTrue(pool.contains(new ResourceLocation("minecraft:squid")));
+                    assertFalse(pool.contains(FfdContent.id("dolphin")));
+                }
+                case "random_animals_small" -> assertTrue(pool.contains(FfdContent.id("bee")));
+                case "random_animals_special" -> assertTrue(pool.contains(FfdContent.id("goat")));
+                case "random_animals_rideable" -> assertTrue(pool.contains(FfdContent.id("camel")));
+                default -> { continue; }
+            }
+            checked++;
+        }
+        assertEquals(8, checked);
+    }
+
+    @Test
+    void everyShippedIngredientResolvesToAStackThatMatchesIt() {
+        ModOreDictionary.register();
+        RitualRecipeManager.load();
+        Set<String> missing = new HashSet<>();
+        assertFalse(RitualRecipeManager.getDefinitions().isEmpty());
+        for (RitualDefinition ritual : RitualRecipeManager.getDefinitions()) {
+            var costs = new ArrayList<>(ritual.getAdditionalIngredients());
+            costs.add(ritual.getActivationIngredient());
+            if (ritual.getItemToUse() != null) {
+                costs.add(ritual.getItemToUse());
+            }
+            for (RitualIngredient ingredient : costs) {
+                var stack = ingredient.createDisplayStack();
+                if (stack.isEmpty() || !ingredient.matches(stack)) {
+                    missing.add(ritual.getId() + ": " + ingredient.getOreName());
+                }
+            }
+        }
+        assertTrue(missing.isEmpty(), "Unusable ritual ingredients: " + missing);
+    }
+
     private static InputStream openBundle() {
         InputStream stream = RitualBundleLoadTest.class.getResourceAsStream(RITUAL_RESOURCE);
         assertTrue(stream != null, "Missing ritual resource " + RITUAL_RESOURCE);
@@ -114,6 +189,30 @@ public class RitualBundleLoadTest {
         }
     }
 
+    private static void registerFfdFixtures() {
+        // Registry-only fixtures; the official FFD coremod is not initialized in JUnit.
+        FfdEntityFixtures.register();
+        for (String metal : List.of("Iron", "Gold", "Copper", "Silver")) {
+            var key = FfdContent.id("raw_" + metal.toLowerCase(Locale.ROOT));
+            if (!Item.REGISTRY.containsKey(key)) {
+                Item raw = new Item().setRegistryName(key);
+                Item.REGISTRY.putObject(key, raw);
+                net.minecraftforge.oredict.OreDictionary.registerOre("raw" + metal, raw);
+            }
+        }
+        for (String path : FfdContent.requiredItemPaths()) {
+            var id = FfdContent.id(path);
+            if (FfdContent.MOVED_BLOCKS.contains(path) && !ForgeRegistries.BLOCKS.containsKey(id)) {
+                ForgeRegistries.BLOCKS.register(new Block(Material.ROCK).setRegistryName(id));
+            }
+            if (!Item.REGISTRY.containsKey(id)) {
+                Item fixture = FfdContent.MOVED_BLOCKS.contains(path)
+                        ? new ItemBlock(FfdContent.block(path)) : new Item();
+                Item.REGISTRY.putObject(id, fixture.setRegistryName(id));
+            }
+        }
+    }
+
     private static void registerModItems() throws Exception {
         for (Field field : ModItems.class.getFields()) {
             if (!Modifier.isStatic(field.getModifiers()) || !Item.class.isAssignableFrom(field.getType())) {
@@ -143,7 +242,8 @@ public class RitualBundleLoadTest {
             if (!ForgeRegistries.BLOCKS.containsKey(block.getRegistryName())) {
                 ForgeRegistries.BLOCKS.register(block);
             }
-            if (!Item.REGISTRY.containsKey(block.getRegistryName())) {
+            if (!FfdContent.MOVED_BLOCKS.contains(block.getRegistryName().getPath())
+                    && !Item.REGISTRY.containsKey(block.getRegistryName())) {
                 Item.REGISTRY.putObject(block.getRegistryName(),
                         new ItemBlock(block).setRegistryName(block.getRegistryName()));
             }

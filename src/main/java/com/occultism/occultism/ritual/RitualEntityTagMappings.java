@@ -8,7 +8,9 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 
+import com.occultism.occultism.registry.FfdContent;
 import net.minecraft.util.ResourceLocation;
+import net.minecraftforge.fml.common.registry.ForgeRegistries;
 
 public final class RitualEntityTagMappings {
 
@@ -18,8 +20,27 @@ public final class RitualEntityTagMappings {
     }
 
     public static List<ResourceLocation> getEntities(ResourceLocation tagId) {
-        List<ResourceLocation> entities = MAPPINGS.get(normalize(tagId));
-        return entities == null ? Collections.emptyList() : entities;
+        String tag = normalize(tagId);
+        List<ResourceLocation> base = MAPPINGS.getOrDefault(tag, List.of());
+        List<String> additions = switch (tag) {
+            case "occultism:random_animals_rideable" -> List.of("camel", "trader_llama", "strider");
+            case "occultism:random_animals_small" -> List.of("allay", "bee", "cat", "fox");
+            case "occultism:random_animals_special" -> List.of("panda", "goat", "sniffer");
+            case "occultism:random_animals_water" -> List.of("axolotl", "frog", "dolphin", "salmon", "cod",
+                    "tropical_fish", "pufferfish", "glow_squid", "tadpole", "turtle");
+            default -> List.of();
+        };
+        if (additions.isEmpty()) {
+            return base;
+        }
+        List<ResourceLocation> pool = new ArrayList<>(base);
+        for (String path : additions) {
+            ResourceLocation id = FfdContent.id(path);
+            if (ForgeRegistries.ENTITIES.containsKey(id)) {
+                pool.add(id);
+            }
+        }
+        return List.copyOf(pool);
     }
 
     private static Map<String, List<ResourceLocation>> createMappings() {

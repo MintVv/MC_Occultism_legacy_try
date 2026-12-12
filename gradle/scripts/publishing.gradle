@@ -53,6 +53,9 @@ if (propertyBool('publish_to_curseforge')) {
             }
             mainArtifact tasks.reobfJar.output.get().asFile, {
                 displayName = "${propertyString('mod_name')} ${propertyString('mod_version')}"
+                relations {
+                    requiredDependency 'farmers-future-delight'
+                }
             }
             options {
                 debug = propertyBool('curseforge_debug')

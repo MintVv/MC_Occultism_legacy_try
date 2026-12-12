@@ -3,8 +3,6 @@ package com.occultism.occultism.resource;
 import static org.junit.jupiter.api.Assertions.*;
 
 import java.io.IOException;
-import java.lang.reflect.Field;
-import java.lang.reflect.Modifier;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -19,13 +17,10 @@ import java.util.stream.Stream;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
-import com.occultism.occultism.registry.ModBlocks;
-import com.occultism.occultism.registry.ModItems;
+import com.occultism.occultism.ritual.RitualBundleLoadTest;
 import com.occultism.occultism.ritual.PentacleDetector;
 import com.occultism.occultism.spirit.SpiritTradeRecipeRegistry;
 import com.occultism.occultism.ritual.SpiritFireRecipeRegistry;
-import net.minecraft.block.Block;
-import net.minecraft.init.Bootstrap;
 import net.minecraft.item.Item;
 import net.minecraft.util.ResourceLocation;
 import org.junit.jupiter.api.BeforeAll;
@@ -38,27 +33,9 @@ class PatchouliBookPortTest {
 
     @BeforeAll
     static void bootstrap() throws Exception {
-        Bootstrap.register();
+        RitualBundleLoadTest.bootstrap();
         for (ResourceLocation name : Item.REGISTRY.getKeys()) {
             ITEMS.add(name.toString());
-        }
-        for (Class<?> owner : new Class<?>[] {ModItems.class, ModBlocks.class}) {
-            for (Field field : owner.getFields()) {
-                if (!Modifier.isStatic(field.getModifiers())) {
-                    continue;
-                }
-                Object value = field.get(null);
-                if (value instanceof Item) {
-                    ITEMS.add(((Item) value).getRegistryName().toString());
-                } else if (value instanceof Block) {
-                    ITEMS.add(((Block) value).getRegistryName().toString());
-                    Block block = (Block) value;
-                    if (!net.minecraftforge.fml.common.registry.ForgeRegistries.ITEMS.containsKey(block.getRegistryName())) {
-                        net.minecraftforge.fml.common.registry.ForgeRegistries.ITEMS.register(
-                                new net.minecraft.item.ItemBlock(block).setRegistryName(block.getRegistryName()));
-                    }
-                }
-            }
         }
     }
 

@@ -8579,7 +8579,7 @@
           },
           "description": "",
           "icon": {
-            "id": "occultism:phantom_membrane"
+            "id": "farmers_future_delight:phantom_membrane"
           },
           "name": "book.occultism.dictionary_of_spirits.possession_rituals.possess_phantom.name",
           "parents": [
@@ -9268,7 +9268,7 @@
           },
           "description": "",
           "icon": {
-            "id": "occultism:nautilus_shell"
+            "id": "farmers_future_delight:nautilus_shell"
           },
           "name": "book.occultism.dictionary_of_spirits.possession_rituals.possess_elder_guardian.name",
           "parents": [
@@ -15552,7 +15552,7 @@
           },
           "description": "",
           "icon": {
-            "item": "occultism:bee_nest"
+            "item": "farmers_future_delight:bee_nest"
           },
           "name": "book.occultism.dictionary_of_spirits.crafting_rituals.misc_bee_nest.name",
           "parents": [
@@ -15607,7 +15607,7 @@
           },
           "description": "",
           "icon": {
-            "item": "occultism:bell"
+            "item": "farmers_future_delight:bell"
           },
           "name": "book.occultism.dictionary_of_spirits.crafting_rituals.misc_bell.name",
           "parents": [
@@ -15662,7 +15662,7 @@
           },
           "description": "",
           "icon": {
-            "item": "occultism:budding_amethyst"
+            "item": "farmers_future_delight:budding_amethyst"
           },
           "name": "book.occultism.dictionary_of_spirits.crafting_rituals.misc_budding_amethyst.name",
           "parents": [
@@ -15717,7 +15717,7 @@
           },
           "description": "",
           "icon": {
-            "item": "occultism:reinforced_deepslate"
+            "item": "farmers_future_delight:reinforced_deepslate"
           },
           "name": "book.occultism.dictionary_of_spirits.crafting_rituals.misc_reinforced_deepslate.name",
           "parents": [

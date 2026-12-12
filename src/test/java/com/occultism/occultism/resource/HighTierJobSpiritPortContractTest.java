@@ -1,6 +1,7 @@
 package com.occultism.occultism.resource;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -22,15 +23,20 @@ import com.occultism.occultism.spirit.SpiritJobType;
 import com.occultism.occultism.spirit.SpiritTier;
 
 import net.minecraft.entity.SharedMonsterAttributes;
-import net.minecraft.init.Bootstrap;
+import com.occultism.occultism.registry.FfdContent;
+import com.occultism.occultism.registry.ModItems;
+import net.minecraft.init.Blocks;
+import net.minecraft.init.Items;
+import net.minecraft.item.Item;
+import net.minecraft.item.ItemStack;
 import net.minecraft.world.World;
 
 /** Contract coverage for dedicated high-tier job spirits in the 1.12 port. */
 class HighTierJobSpiritPortContractTest {
 
     @BeforeAll
-    static void bootstrapMinecraft() {
-        Bootstrap.register();
+    static void bootstrapMinecraft() throws Exception {
+        com.occultism.occultism.ritual.RitualBundleLoadTest.bootstrap();
     }
 
     @Test
@@ -148,17 +154,44 @@ class HighTierJobSpiritPortContractTest {
     }
 
     @Test
-    void maridCrystallizerUsesTheLocalBuddingAmethystPathOnlyAtTheRequiredTier() {
-        SpiritJobRecipe maridRecipe = SpiritJobRecipe.getRecipes(SpiritJobType.CRYSTALLIZER).stream()
-                .filter(recipe -> recipe.getMinimumTier() == SpiritTier.MARID.getJobTier())
-                .findFirst().orElse(null);
+    void ffdCrystallizingUsesUpstreamTiersAndFixedYields() throws Exception {
+        checkFixed(new ItemStack(ModItems.AMETHYST_DUST), FfdContent.item("amethyst_shard"), 1, SpiritTier.FOLIOT);
+        checkFixed(new ItemStack(FfdContent.item("amethyst_block")), FfdContent.item("amethyst_shard"), 4, SpiritTier.DJINNI);
+        checkFixed(new ItemStack(Blocks.QUARTZ_BLOCK), Items.QUARTZ, 4, SpiritTier.DJINNI);
+        checkFixed(new ItemStack(FfdContent.item("amethyst_cluster")), FfdContent.item("budding_amethyst"), 1, SpiritTier.MARID);
+        checkFixed(new ItemStack(Blocks.OBSIDIAN), FfdContent.item("crying_obsidian"), 1, SpiritTier.MARID);
+        checkFixed(new ItemStack(ModItems.ECHO_DUST), FfdContent.item("echo_shard"), 1, SpiritTier.MARID);
+    }
 
-        assertTrue(maridRecipe != null);
-        assertTrue(!maridRecipe.isAvailableTo(SpiritTier.FOLIOT));
-        assertTrue(maridRecipe.isAvailableTo(SpiritTier.MARID));
-        assertEquals(SpiritTier.MARID.getJobTier(), maridRecipe.getMinimumTier());
-        assertEquals(net.minecraft.item.Item.getItemFromBlock(
-                com.occultism.occultism.registry.ModBlocks.BUDDING_AMETHYST), maridRecipe.getOutput().getItem());
+    @Test
+    void reversibleShardConversionsCannotMultiplyMaterial() {
+        ItemStack echo = new ItemStack(FfdContent.item("echo_shard"));
+        assertNull(SpiritJobRecipe.findFirst(SpiritJobType.CRUSHER, echo, SpiritTier.AFRIT));
+        for (String id : java.util.List.of("echo_shard", "amethyst_shard")) {
+            ItemStack input = new ItemStack(FfdContent.item(id));
+            var crush = SpiritJobRecipe.findFirst(SpiritJobType.CRUSHER, input, SpiritTier.MARID);
+            var reverse = SpiritJobRecipe.findFirst(SpiritJobType.CRYSTALLIZER, crush.getOutput(), SpiritTier.MARID);
+            assertTrue(crush.hasFixedYield() && reverse.hasFixedYield());
+            assertEquals(1, crush.getOutput().getCount());
+            assertEquals(1, reverse.getOutput().getCount());
+            assertEquals(input.getItem(), reverse.getOutput().getItem());
+        }
+    }
+
+    private static void checkFixed(ItemStack input, Item output, int count, SpiritTier minimum) throws Exception {
+        for (SpiritTier tier : SpiritTier.values()) {
+            SpiritJobRecipe recipe = SpiritJobRecipe.findFirst(SpiritJobType.CRYSTALLIZER, input, tier);
+            if (tier.getJobTier() < minimum.getJobTier()) {
+                assertNull(recipe);
+            } else {
+                assertEquals(output, recipe.getOutput().getItem());
+                assertEquals(count * 3, recipe.createOutput(3).getCount());
+                var worker = new EntityMaridJob(null, SpiritJobType.CRYSTALLIZER);
+                var multiplier = EntityFoliotJob.class.getDeclaredMethod("getProcessingOutputMultiplier", SpiritJobRecipe.class);
+                multiplier.setAccessible(true);
+                assertEquals(1.0F, multiplier.invoke(worker, recipe));
+            }
+        }
     }
 
     @Test

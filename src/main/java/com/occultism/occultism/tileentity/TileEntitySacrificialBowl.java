@@ -25,6 +25,7 @@ import com.occultism.occultism.item.ItemBookOfBindingBound;
 import com.occultism.occultism.item.ItemBookOfCallingFoliotJob;
 import com.occultism.occultism.item.ItemFamiliarRing;
 import com.occultism.occultism.item.ItemSoulShard;
+import com.occultism.occultism.registry.FfdContent;
 import com.occultism.occultism.registry.ModBlocks;
 import com.occultism.occultism.registry.ModAdvancements;
 import com.occultism.occultism.registry.ModItems;
@@ -818,6 +819,11 @@ public class TileEntitySacrificialBowl extends TileEntity implements ITickable {
             return;
         }
 
+        if ("misc_bee_nest".equals(definition.getId()) && this.stack.getSubCompound("BlockEntityTag") != null
+                && this.stack.getItem() == FfdContent.item("beehive")
+                && result.getItem() == FfdContent.item("bee_nest")) {
+            result.setTagInfo("BlockEntityTag", this.stack.getSubCompound("BlockEntityTag").copy());
+        }
         this.applySatchelUpgradeResultData(definition, result);
         this.applyStorageControllerUpgradeResultData(definition, result);
     }

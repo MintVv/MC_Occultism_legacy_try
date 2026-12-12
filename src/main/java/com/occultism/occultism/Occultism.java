@@ -4,6 +4,7 @@ import com.occultism.occultism.Tags;
 import com.occultism.occultism.command.CommandOccultism;
 import com.occultism.occultism.gui.ModGuiHandler;
 import com.occultism.occultism.network.ModNetworking;
+import com.occultism.occultism.registry.FfdContent;
 import com.occultism.occultism.registry.ModEntities;
 import com.occultism.occultism.registry.ModAdvancements;
 import com.occultism.occultism.registry.ModCapabilities;
@@ -27,7 +28,8 @@ import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
 @Mod(modid = Tags.MOD_ID, name = Tags.MOD_NAME, version = Tags.VERSION,
-        dependencies = "required-after:cleanroom@[0.7.14-alpha,);after:patchouli")
+        dependencies = "required-after:cleanroom@[0.7.14-alpha,);required-after:" + FfdContent.MOD_ID
+                + "@[" + FfdContent.MIN_VERSION + ",);after:patchouli")
 public class Occultism {
 
     public static final Logger LOGGER = LogManager.getLogger(Tags.MOD_NAME);
@@ -62,6 +64,7 @@ public class Occultism {
 
     @Mod.EventHandler
     public void init(FMLInitializationEvent event) {
+        FfdContent.validateRegistrations();
         ModOreDictionary.register();
         ModRecipes.register();
         RitualRecipeManager.getDefinitions();

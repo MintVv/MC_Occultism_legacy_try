@@ -1,5 +1,6 @@
 package com.occultism.occultism.item;
 
+import com.occultism.occultism.registry.FfdContent;
 import com.occultism.occultism.block.IOtherworldBlock;
 import com.occultism.occultism.registry.ModBlocks;
 import com.occultism.occultism.registry.ModItems;
@@ -158,7 +159,7 @@ public class ItemNaturePaste extends Item {
                 || block == Blocks.DIAMOND_ORE
                 || block == Blocks.EMERALD_ORE
                 || block == Blocks.QUARTZ_ORE
-                || block == ModBlocks.COPPER_ORE
+                || block == FfdContent.block("copper_ore")
                 || block == ModBlocks.SILVER_ORE
                 || block == ModBlocks.IESNIUM_ORE;
     }

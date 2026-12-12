@@ -14,6 +14,34 @@
 
 ---
 
+## FFD 玩法对齐与联合回归（2026-12-12）
+
+- 本机重新取得的 FFD 参考仓库 `a1ad626` 声明 1.6.1。另从 Curse Maven 取得官方文件 `10130971`，核对 `mcmod.info` 和 `FarmerFutureDelight.VERSION` 为 1.7.4；36 个物品模型均存在，核对了 8 种必需献祭实体及可选悦灵的 ID 和注册入口，蜂箱存储使用 `BlockEntityTag`、`HoneyLevel` 和 `Bees`。静态比对不能证明实际实例打开了全部配置开关。
+- 献祭原先对 `c:wardens` 和 `c:ravagers` 固定返回 false，对 `c:goats` 接受任意动物。现在监守者、劫掠兽、山羊、蜜蜂及四种鱼使用 FFD 完整注册名，飞行被动生物可用 FFD 蜜蜂和悦灵。附身监守者仍属本地鱿鱼献祭路线，已修正该路线的展示名称。维度战场与巨灵铸晶者分别需要下界合金锭与紫水晶碎片，去掉将艾瑟锭和灵体同调宝石发布为这两种通用矿辞的旧替代。
+- 按 `4877cdef` 的 `random_animals_rideable/small/special/water` 组分别加入 3/4/3/10 种候选，加载仪式时查实际注册表，禁用的可选实体不进入抽取池。FFD 1.7.4 的 `FFDEntities` 可查到这 20 个 ID；特殊组仍缺上游的犰狳。
+- 按 `4877cdef` 的铸晶、粉碎配方核对紫水晶、石英、回响碎片和哭泣黑曜石等转换的阶级与固定产量。为保持原有青色粉笔路线，本地末影珍珠制回响粉仍可用。FFD 粗矿通过矿辞接入。发布包检查新增 FFD 必需版本、迁移类和 JSON/语言文件逐字节比较；原有 616 类旧包在该检查下如期报缺失前置、迁移类和资源过时。
+
+- 战场初始 7 处编译阻塞已解决。首轮联合回归 162 项有 6 项失败：Cleanroom 测试环境未设置 Side、普通 JUnit 无事件转换、旧手册夹具重新注册了迁移方块物品，以及召唤回执代码更新后旧源码断言失效。改用 MCP/SRG 双名查找，测试显式模拟可取消事件，统一注册夹具并校正回执断言。按 `mcp2srg.tsrg` 核对 `getExperiencePoints` 和 `canDropLoot` 两个映射名。
+- 战场按目标实例和本次伤害来源捕获死亡与掉落，检查取消和复活。每轮仅首次击杀给经验；先兑现此前累计经验，每 10 点一瓶，每轮最多一组，按实际交付扣除，余量以 `StoredExperience` 长整数存档。普通战利品溢出仍丢弃。用例覆盖同 UUID 其他实体、错误来源、取消、复活、`doMobLoot`、经验事件、满仓及部分交付、重载。内存世界推进三位一体宝石的生产 `update`，以可控掉落结果验证重入、失败退款边界、三次掉落仅一次经验与消耗。
+- 最终 `gradlew-local.bat test` 限定 **19 类、164 项通过，0 失败、0 错误、0 跳过**，并执行 `assemble --offline --console=plain`。范围：FfdBlockMigration 2、MissingMappings 9、CleanroomBuild 4、HighTierJobSpirit 11、PatchouliBook 8、PossessedBee 3、PossessedEntity 10、RitualInputReachability 3、EnderSatchel 5、EssenceSource 16、FoliotCrusher 13、Mineshaft 17、PentacleBuildability 2、ProgressionRecipe 6、RitualBundleLoad 4、RitualData 7、RitualDispatch 25、RitualSacrificeEvent 13、TileEntityDimensionalBattlefield 6。
+- 当前 JUnit 环境在 `Bootstrap` 阶段报告找不到 `.mcassetsroot`、原版内建工作台配方未完整加载。测试用 `CraftingHelper` 直接解析本模组相关配方，夹具注册 FFD ID，加载全部仪式并验证各项输入可解析且能自匹配。内存法阵经过黄金碗启动、错误命名空间拒绝、献祭事件、计时扣料及交付，验证蜂巢（含蜂箱 NBT）、钟、强化深板岩和两种圣杯。区块测试用 `ExtendedBlockStorage` 验证负坐标、七种旧状态、失败重试、已有 FFD 状态保留、迁移前采集和防重复。实际 FFD 核心模组加载、世界生成、生存可达性、真实死亡总线/假玩家、第三方提取器、旧世界磁盘迁移、JEI、联机仍需其他电脑实机验收。
+- 两个 JAR 通过 `tools.verify_build_jar`，各 619 个 Java 25 类，发布包重混淆，核对 FFD 前置、禁止内嵌 FFD 类/资源和当前 JSON、语言文件逐字节一致。发布包 SHA-256 `e6db60870a4f2512504b40f36bc112bfe358a7527121b4a3742a524481c59312`。手册生成检查和引用检查通过：483 文件、每种语言 9 类 232 条、170/170 本地仪式、20 法阵、2226 页。收短加工过滤说明，去掉双语各 12 张只含换行的续页。
+
+## 未世之乐必需前置与旧存档迁移（接入初期记录）
+
+- 静态核对[官方 FFD 1.7.4 JAR](https://www.curseforge.com/minecraft/mc-mods/farmers-future-delight/files/10130971) 的模组 ID 和版本、21 种所需物品模型、7 种替换方块的方块状态定义；扫描源码及 680 个仪式、掉落、配方及手册 JSON。没有旧物品或方块 ID 残留在当前玩法引用中；`occultism:amethyst_block` 仍是粉末压块的配方 ID，产物为 `farmers_future_delight:amethyst_block`。
+- 手册引用校验和生成一致性通过：483 个文件、170/170 仪式、20 法阵、中英文共 2250 页。补充了发布包前置元数据和禁止混入 FFD 类及资源的检查。
+- 改动前及接入后，标准 Gradle 命令均在 `:compileJava` 因 `TileEntityDimensionalBattlefield.java` 的 7 个既有错误中止，涉及未定义的 `BattleDrops`、`DropCapture` 构造器签名和 `capture.defeated`。定向 JUnit、`assemble` 和新发布包检查未执行。
+- 实机验收应使用旧世界的副本：分别验证只含旧 Occultism 和已同时安装 FFD 两种原存档的箱子/背包重映射、七种方块按区块转换、蜂巢/钟方块实体以及再次开档；同时确认 FFD 启用所需内容后的 Cleanroom 联机加载。
+
+## 末影挎包绑定与共享
+
+- 固定上游 `4877cdef` 支持潜行绑定或清除、跨维成员共享及带玩家名的三行箱窗口。1.12 本地只从服务端持有的实际主/副手挎包解析 UUID，通过在线玩家列表定位目标。未绑定旧包仍开自己；离线或无效链接明确拒开，不沿用上游静默回退，也不读离线存档。绑定只改独立的 `EnderSatchelLink`，不覆盖灵体名或其他 NBT。
+- 服务端槽位直接操作目标真实末影箱，不调用会改写其关联实体箱的打开/关闭钩子。会话检查原栏位、原物品及其绑定、查看者与在线目标实例；失效后旧窗口不能继续存取或推送槽位。关闭只走普通光标物品处理，不保存一份箱子镜像。客户端使用独立 27 格窗口，接收常规槽位和由服务端发出的窗口编号/标题，不借用本地末影箱。
+- `EnderSatchelFlowTest` 驱动生产右击、服务端 GUI 路由、容器和客户端 GUI 构造，使用内存玩家目录代替运行中的服务器列表。覆盖潜行绑定/解绑、旧包与主副手、用两人两世界共享带 NBT 的物品、普通及 Shift 点击、数字键锁、离线/损坏、同物替换、换栏、同 UUID 重登录、真实箱不受客户端同步影响，以及标题包编解码和窗口编号匹配。
+- `gradlew-local.bat test` 指定五类并执行 `assemble --offline --console=plain` 通过。JUnit XML 确认 **36 项通过，0 失败/错误/跳过**：末影挎包 5、仪式挎包 4、挎包布局 3、远程存储 16、Patchouli 手册 8。发布包及 MCP 包各含 616 个 Java 25 类，发布包已重混淆；逐包反汇编核对绑定、在线查找、原版及容器授权、独立客户端槽位和标题包，并确认中英文语言、两个生成页与工作树逐字节一致。手册共 483 个文件、170/170 仪式、20 个法阵、2251 页，引用与生成一致性均通过。
+- 未运行客户端、专用服务端或全量测试。真实联机窗口与标题包的时序、玩家实际登录/切维和存档、多窗口并发、语言渲染与光效仍待实机验收。
+
 ## 普通献祭碗四侧挂放（2026-12-07）
 
 - 固定上游 `4877cdef` 按所点的面放置，同种碗相接且原碗朝向点击面时新碗反转。六种本地普通碗沿用此行为和模型旋转，保留本地竖直包围盒并旋转至水平方向，未复制上游内缩的包围盒。物品仍绕世界竖轴旋转，水平位置与浮动沿碗口法向；侧挂缩小大号调谐水晶的展示，避免使用竖放比例插入墙体。
@@ -273,7 +301,7 @@ commit `4877cde`）为基准逐项比对。
 
 | 界面 | 说明 |
 | --- | --- |
-| `GuiEnderSatchel` | 末影挎包，上游无此类物品 |
+| `GuiEnderSatchel` | 末影挎包的 1.12 本地窗口；固定 1.21.1 上游用原版三行箱窗口 |
 | `GuiSpiritGrindstone` | 精灵磨石，上游无此方块 |
 | `GuiDimensionalBattlefield` | 维度战场，上游无此方块 |
 

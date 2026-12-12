@@ -1,6 +1,13 @@
 # 未世之乐源码参考
 
-记录日期：2026-10-19（Asia/Shanghai）。
+记录日期：2026-10-19（Asia/Shanghai）。以下是历史资源来源记录；现行运行依赖及安装方式见 `README.md`，历史资源的随包许可见 `src/main/resources/THIRD_PARTY_NOTICES.md`。
+
+## 本次移植对照（2026-12-12）
+
+- 本机 `_reference/farmers-future-delight` 已重新稀疏检出 `a1ad626c6d35d02bda6399aac2c7f500b034a28a` 的 Java、配方、掉落和构建声明。其 `build.gradle` 与主类标为 1.6.1，供行为参考。
+- 实际前置对照 [CurseForge 文件 10130971](https://www.curseforge.com/minecraft/mc-mods/farmers-future-delight/files/10130971)，通过对应 Curse Maven 坐标读取 1.7.4 发布包。静态核对 36 种必需物品的模型以及 `FFDEntities`、`FFDRegistryEvents` 中的实体 ID。未发现旋风人、试炼钥匙、铜灯或凝灰岩砖；上游三条旋风人仪式需要独立方案。
+- 本次 1.7.4 JAR SHA-256：`65c2f44a1494c29bc3816667083ff0ca94ec3ce8bd0f167c2309a2d6d5d720eb`。对比物品模型时另外发现 `brush`、`raw_silver` 和 `raw_silver_block`：本地刷子用于擦除粉笔符号，FFD 的刷子用于考古；粗银及块由 FFD 按配置和材料决定注册，保留本地存档 ID，通过 `rawSilver`、`blockRawSilver` 接受其产物。粗铁、粗金、粗铜也通过 `rawIron`、`rawGold`、`rawCopper` 接入碎矿者。
+- `FFDEntities` 和 `FFDRegistryEvents` 提供实体及注册开关，`RaidDefaults` 引用劫掠兽，`TileEntityBeehive.createItemStack/loadFromItem` 通过 `BlockEntityTag` 携带蜂蜜及蜜蜂。Occultism 通过注册名匹配这些实体、物品和方块，测试使用注册夹具。以下来源、许可证和资源记录对应历史提交。
 
 ## 来源与位置
 
@@ -31,7 +38,7 @@ git -C _reference/farmers-future-delight sparse-checkout disable
 
 - 这是本地独立上游参考仓库，不是已完成的运行期兼容。
 - 不把第三方源码直接复制到 Occultism 的 `src/main/java`。
-- 不添加 Gradle 子项目，不添加强制或可选运行依赖，不改实体、配方或存档 ID。
+- 此处记录的是当时的参考仓库接入范围。现行构建要求独立安装未世之乐 1.7.4 或更新版本，通过注册名引用其物品和方块。
 - `_reference/` 沿用主项目的忽略规则，源码不进入 Occultism jar，也不会作为主仓库普通文件提交。
 - 目录中上游自带的装饰内容仅作为参考保留，不因此注册到 Occultism。
 - 后续复用具体代码或资源时，须另外核对该文件的来源、版权声明、依赖和行为；

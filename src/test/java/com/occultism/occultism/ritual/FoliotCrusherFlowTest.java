@@ -1,5 +1,6 @@
 package com.occultism.occultism.ritual;
 
+import com.occultism.occultism.registry.FfdContent;
 import static org.junit.jupiter.api.Assertions.*;
 
 import java.lang.reflect.Field;
@@ -30,6 +31,7 @@ import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.tileentity.TileEntity;
 import net.minecraft.util.EnumFacing;
 import net.minecraft.util.EnumHand;
+import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.math.AxisAlignedBB;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
@@ -70,7 +72,7 @@ class FoliotCrusherFlowTest {
         world = new CrusherWorld();
         world.placeFoliotPentacle(BlockPos.ORIGIN);
         bowl = world.installBowl(BlockPos.ORIGIN, true);
-        Item[] metals = {Items.IRON_INGOT, Items.GOLD_INGOT, ModItems.COPPER_INGOT, ModItems.SILVER_INGOT};
+        Item[] metals = {Items.IRON_INGOT, Items.GOLD_INGOT, FfdContent.item("copper_ingot"), ModItems.SILVER_INGOT};
         for (int i = 0; i < metals.length; i++) {
             TileEntitySacrificialBowl offering = world.installBowl(new BlockPos(6, 0, i - 2), false);
             offering.setStack(new ItemStack(metals[i]));
@@ -158,6 +160,18 @@ class FoliotCrusherFlowTest {
         assertCrush(spirit, new ItemStack(Items.IRON_INGOT, 2), ModItems.IRON_DUST, 2);
         assertCrush(spirit, new ItemStack(Items.GOLD_INGOT, 3), ModItems.GOLD_DUST, 3);
         assertCrush(spirit, new ItemStack(Blocks.OBSIDIAN, 2), ModItems.OBSIDIAN_DUST, 2);
+    }
+
+    @Test
+    void summonedCrusherAcceptsFfdRawMetalsViaOreDictionary() throws Exception {
+        EntityFoliotJob spirit = summon();
+        for (String name : List.of("iron", "gold", "copper", "silver")) {
+            var key = FfdContent.id("raw_" + name);
+            Item raw = Item.REGISTRY.getObject(key);
+            assertEquals(key, raw.getRegistryName());
+            Item dust = Item.REGISTRY.getObject(new ResourceLocation("occultism", name + "_dust"));
+            assertCrush(spirit, new ItemStack(raw), dust, 2);
+        }
     }
 
     @Test

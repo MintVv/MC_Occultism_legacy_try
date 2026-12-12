@@ -410,8 +410,8 @@
     "spirit_tier": "occultism:djinni",
     "ingredients": [
       "minecraft:fire_charge",
-      "minecraft:furnace",
-      "minecraft:furnace",
+      "farmers_future_delight:blast_furnace",
+      "farmers_future_delight:smoker",
       "minecraft:flint_and_steel"
     ],
     "pentacle_id": "occultism:summon_djinni",
@@ -482,9 +482,9 @@
     "ingredients": [
       "occultism:gray_paste",
       "minecraft:lapis_block",
-      "occultism:amethyst_block",
+      "farmers_future_delight:amethyst_block",
       "minecraft:quartz_block",
-      "minecraft:quartz_block"
+      "farmers_future_delight:dripstone_block"
     ],
     "pentacle_id": "occultism:summon_afrit",
     "result": {
@@ -507,8 +507,8 @@
       "minecraft:blaze_rod",
       "minecraft:lava_bucket",
       "minecraft:magma",
-      "minecraft:nether_brick",
-      "minecraft:soul_sand"
+      "minecraft:red_nether_brick",
+      "farmers_future_delight:soul_campfire"
     ],
     "pentacle_id": "occultism:summon_afrit",
     "result": {
@@ -554,9 +554,9 @@
     "ingredients": [
       "occultism:gray_paste",
       "occultism:iesnium_block",
-      "occultism:budding_amethyst",
+      "farmers_future_delight:budding_amethyst",
       "minecraft:sea_lantern",
-      "occultism:reinforced_deepslate"
+      "farmers_future_delight:sculk_catalyst"
     ],
     "pentacle_id": "occultism:summon_marid",
     "result": {
@@ -578,10 +578,10 @@
     "ingredients": [
       "minecraft:dragon_breath",
       "occultism:iesnium_block",
-      "minecraft:obsidian",
+      "farmers_future_delight:crying_obsidian",
       "minecraft:coal_block",
       "minecraft:gold_block",
-      "minecraft:soul_sand"
+      "occultism:spirit_campfire"
     ],
     "pentacle_id": "occultism:summon_marid",
     "result": {
@@ -767,7 +767,7 @@
     ],
     "pentacle_id": "occultism:possess_foliot",
     "result": {
-      "id": "occultism:phantom_membrane"
+      "id": "farmers_future_delight:phantom_membrane"
     },
     "ritual_dummy": {
       "id": "occultism:ritual_dummy/possess_phantom"
@@ -1471,7 +1471,7 @@
     },
     "entity_to_summon": "occultism:possessed_elder_guardian",
     "ingredients": [
-      "occultism:copper_block",
+      "farmers_future_delight:copper_block",
       {
         "item": "minecraft:prismarine",
         "metadata": 0
@@ -1496,7 +1496,7 @@
     ],
     "pentacle_id": "occultism:possess_afrit",
     "result": {
-      "id": "occultism:nautilus_shell"
+      "id": "farmers_future_delight:nautilus_shell"
     },
     "ritual_dummy": {
       "id": "occultism:ritual_dummy/possess_elder_guardian"
@@ -1541,7 +1541,7 @@
     },
     "entity_to_summon": "occultism:possessed_hoglin",
     "ingredients": [
-      "occultism:netherite_scrap_dust",
+      "farmers_future_delight:netherite_scrap",
       "#c:leathers",
       "#c:netherracks",
       "#c:netherracks",
@@ -1605,10 +1605,10 @@
     },
     "entity_to_summon": "occultism:possessed_bee",
     "ingredients": [
-      "minecraft:sugar",
-      "minecraft:glass_bottle",
-      "minecraft:yellow_flower",
-      "minecraft:wheat"
+      "farmers_future_delight:honeycomb",
+      "farmers_future_delight:honey_block",
+      "farmers_future_delight:honey_bottle",
+      "farmers_future_delight:honeycomb_block"
     ],
     "pentacle_id": "occultism:possess_djinni",
     "result": {
@@ -2166,7 +2166,7 @@
         "metadata": 3
       },
       "minecraft:gravel",
-      "minecraft:waterlily",
+      "farmers_future_delight:dried_kelp_block",
       "minecraft:gravel"
     ],
     "pentacle_id": "occultism:contact_wild_spirit",
@@ -3994,21 +3994,21 @@
     "display_name": "Forge Bee Nest",
     "type": "occultism:ritual",
     "ritual_type": "occultism:upgrade",
-    "activation_item": "minecraft:chest",
+    "activation_item": "farmers_future_delight:beehive",
     "duration_ticks": 4120,
     "entity_to_sacrifice": {
       "display_name": "ritual.occultism.sacrifice.bees",
       "tag": "c:bees"
     },
     "ingredients": [
-      "minecraft:planks",
-      "minecraft:wheat",
-      "minecraft:wheat",
-      "minecraft:yellow_flower"
+      "farmers_future_delight:honeycomb_block",
+      "farmers_future_delight:honeycomb_block",
+      "farmers_future_delight:honeycomb_block",
+      "farmers_future_delight:honeycomb_block"
     ],
     "pentacle_id": "occultism:contact_wild_spirit",
     "result": {
-      "id": "occultism:bee_nest"
+      "id": "farmers_future_delight:bee_nest"
     },
     "ritual_dummy": {
       "id": "occultism:ritual_dummy/misc_bee_nest"
@@ -4027,14 +4027,14 @@
     },
     "ingredients": [
       "#c:nuggets/gold",
-      "minecraft:iron_bars",
+      "farmers_future_delight:iron_chain",
       "#c:stones",
       "#c:stones",
       "#minecraft:logs"
     ],
     "pentacle_id": "occultism:contact_wild_spirit",
     "result": {
-      "id": "occultism:bell"
+      "id": "farmers_future_delight:bell"
     },
     "ritual_dummy": {
       "id": "occultism:ritual_dummy/misc_bell"
@@ -4045,7 +4045,7 @@
     "display_name": "Forge Budding Amethyst",
     "type": "occultism:ritual",
     "ritual_type": "occultism:craft",
-    "activation_item": "occultism:amethyst_block",
+    "activation_item": "farmers_future_delight:amethyst_block",
     "duration_ticks": 4120,
     "entity_to_sacrifice": {
       "display_name": "ritual.occultism.sacrifice.pigs",
@@ -4061,7 +4061,7 @@
     ],
     "pentacle_id": "occultism:contact_wild_spirit",
     "result": {
-      "id": "occultism:budding_amethyst"
+      "id": "farmers_future_delight:budding_amethyst"
     },
     "ritual_dummy": {
       "id": "occultism:ritual_dummy/misc_budding_amethyst"
@@ -4072,7 +4072,7 @@
     "display_name": "Forge Reinforced Deepslate",
     "type": "occultism:ritual",
     "ritual_type": "occultism:craft",
-    "activation_item": "minecraft:stone",
+    "activation_item": "farmers_future_delight:deepslate",
     "duration_ticks": 4120,
     "entity_to_sacrifice": {
       "display_name": "ritual.occultism.sacrifice.warden",
@@ -4091,7 +4091,7 @@
     ],
     "pentacle_id": "occultism:contact_wild_spirit",
     "result": {
-      "id": "occultism:reinforced_deepslate"
+      "id": "farmers_future_delight:reinforced_deepslate"
     },
     "ritual_dummy": {
       "id": "occultism:ritual_dummy/misc_reinforced_deepslate"
@@ -4152,17 +4152,17 @@
     },
     "ingredients": [
       "minecraft:nether_star",
-      "occultism:bell",
-      "minecraft:glowstone",
+      "farmers_future_delight:bell",
+      "farmers_future_delight:soul_lantern",
       "minecraft:chorus_flower",
       "#c:storage_blocks/netherite",
       "minecraft:sponge",
-      "occultism:reinforced_deepslate",
-      "minecraft:obsidian",
+      "farmers_future_delight:reinforced_deepslate",
+      "farmers_future_delight:respawn_anchor",
       "#c:storage_blocks/iesnium",
       "minecraft:end_bricks",
-      "minecraft:ender_eye",
-      "occultism:budding_amethyst"
+      "farmers_future_delight:sculk_catalyst",
+      "farmers_future_delight:budding_amethyst"
     ],
     "pentacle_id": "occultism:contact_eldritch_spirit",
     "result": {
@@ -4185,17 +4185,17 @@
     },
     "ingredients": [
       "minecraft:nether_star",
-      "occultism:bell",
-      "minecraft:glowstone",
+      "farmers_future_delight:bell",
+      "farmers_future_delight:soul_lantern",
       "minecraft:chorus_flower",
       "#c:storage_blocks/netherite",
       "minecraft:sponge",
-      "occultism:reinforced_deepslate",
-      "minecraft:obsidian",
+      "farmers_future_delight:reinforced_deepslate",
+      "farmers_future_delight:respawn_anchor",
       "#c:storage_blocks/iesnium",
       "minecraft:end_bricks",
-      "minecraft:ender_eye",
-      "occultism:budding_amethyst"
+      "farmers_future_delight:sculk_catalyst",
+      "farmers_future_delight:budding_amethyst"
     ],
     "pentacle_id": "occultism:contact_eldritch_spirit",
     "result": {
@@ -4442,7 +4442,7 @@
     "activation_item": "occultism:book_of_binding_bound_djinni",
     "duration_ticks": 1200,
     "entity_to_sacrifice": {
-      "display_name": "ritual.occultism.sacrifice.warden",
+      "display_name": "ritual.occultism.sacrifice.squid",
       "tag": "occultism:warden_sacrifice"
     },
     "entity_to_summon": "occultism:possessed_warden",

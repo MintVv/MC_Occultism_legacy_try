@@ -34,12 +34,12 @@
     {
       "type": "crafting",
       "recipe": "occultism:netherite_scrap_dust",
-      "text": "1.12 兼容配方。"
+      "text": "配方。"
     },
     {
       "type": "crafting",
       "recipe": "occultism:netherite_dust",
-      "text": "1.12 兼容配方。"
+      "text": "配方。"
     }
   ]
 }

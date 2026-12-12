@@ -25,6 +25,7 @@ class CleanroomBuildContractTest {
     void modRequiresCleanroom() {
         Mod metadata = Occultism.class.getAnnotation(Mod.class);
         assertTrue(metadata.dependencies().contains("required-after:cleanroom@[0.7.14-alpha,)"));
+        assertTrue(metadata.dependencies().contains("required-after:farmers_future_delight@[1.7.4,)"));
         assertEquals("occultism", metadata.modid());
     }
 

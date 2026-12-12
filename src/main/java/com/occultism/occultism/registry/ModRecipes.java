@@ -12,8 +12,7 @@ public final class ModRecipes {
     }
 
     public static void register() {
-        GameRegistry.addSmelting(ModBlocks.COPPER_ORE, new ItemStack(ModItems.COPPER_INGOT), 0.7F);
-        GameRegistry.addSmelting(ModItems.COPPER_DUST, new ItemStack(ModItems.COPPER_INGOT), 0.5F);
+        GameRegistry.addSmelting(ModItems.COPPER_DUST, new ItemStack(FfdContent.item("copper_ingot")), 0.5F);
         GameRegistry.addSmelting(ModItems.IRON_DUST, new ItemStack(net.minecraft.init.Items.IRON_INGOT), 0.5F);
         GameRegistry.addSmelting(ModItems.GOLD_DUST, new ItemStack(net.minecraft.init.Items.GOLD_INGOT), 0.5F);
 

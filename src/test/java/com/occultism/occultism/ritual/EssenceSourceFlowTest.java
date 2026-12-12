@@ -1,5 +1,6 @@
 package com.occultism.occultism.ritual;
 
+import com.occultism.occultism.registry.FfdContent;
 import static org.junit.jupiter.api.Assertions.*;
 
 import java.lang.reflect.Field;
@@ -112,11 +113,112 @@ class EssenceSourceFlowTest {
     }
 
     @Test
+    void modernOreEntriesDoNotAcceptTheFormerLocalSubstitutes() {
+        var battlefield = RitualRecipeManager.getById("craft_dimensional_battlefield").getAdditionalIngredients();
+        var crystal = RitualRecipeManager.getById("summon_djinni_crystallizer").getAdditionalIngredients();
+        assertTrue(battlefield.stream().anyMatch(cost -> cost.matches(new ItemStack(FfdContent.item("netherite_ingot")))));
+        assertFalse(battlefield.stream().anyMatch(cost -> cost.matches(new ItemStack(ModItems.IESNIUM_INGOT))));
+        assertTrue(crystal.stream().anyMatch(cost -> cost.matches(new ItemStack(FfdContent.item("amethyst_shard")))));
+        assertFalse(crystal.stream().anyMatch(cost -> cost.matches(new ItemStack(ModItems.SPIRIT_ATTUNED_GEM))));
+    }
+
+    @Test
+    void wardenCompletesReinforcedDeepslate() {
+        var summon = RitualRecipeManager.getById("possess_warden").getSacrifice();
+        assertEquals("ritual.occultism.sacrifice.squid", summon.getDisplayName());
+        assertFalse(summon.matches(new FfdEntityFixtures.Warden(world)));
+        craftWithSacrifice("misc_reinforced_deepslate", new FfdEntityFixtures.Warden(world),
+                FfdContent.id("reinforced_deepslate"));
+    }
+
+    @Test
+    void ravagerCompletesCelestialChalice() {
+        craftWithSacrifice("misc_celestial_chalice", new FfdEntityFixtures.Ravager(world),
+                new ResourceLocation("occultism", "celestial_chalice"));
+    }
+
+    @Test
+    void ravagerCompletesEldritchChalice() {
+        craftWithSacrifice("misc_eldritch_chalice", new FfdEntityFixtures.Ravager(world),
+                new ResourceLocation("occultism", "eldritch_chalice"));
+    }
+
+    @Test
+    void beeCompletesBeeNest() {
+        craftWithSacrifice("misc_bee_nest", new FfdEntityFixtures.Bee(world), FfdContent.id("bee_nest"));
+        NBTTagCompound nest = world.drops.getFirst().getItem().getSubCompound("BlockEntityTag");
+        assertNotNull(nest);
+        assertEquals(4, nest.getInteger("HoneyLevel"));
+        assertEquals(1, nest.getTagList("Bees", 10).tagCount());
+    }
+
+    @Test
+    void goatCompletesBell() {
+        craftWithSacrifice("misc_bell", new FfdEntityFixtures.Goat(world), FfdContent.id("bell"));
+    }
+
+    private void craftWithSacrifice(String id, EntityLivingBase victim, ResourceLocation output) {
+        prepare(id);
+        if (id.equals("misc_bee_nest")) {
+            var hive = player.getHeldItemMainhand().getOrCreateSubCompound("BlockEntityTag");
+            hive.setInteger("HoneyLevel", 4);
+            var bees = new net.minecraft.nbt.NBTTagList();
+            var bee = new NBTTagCompound();
+            bee.setTag("EntityData", new NBTTagCompound());
+            bees.appendTag(bee);
+            hive.setTag("Bees", bees);
+        }
+        activate();
+        sacrifice(new FfdEntityFixtures.OtherWarden(world));
+        assertTrue(bowl.isWaitingForSacrifice());
+        assertTrue(offerings.stream().noneMatch(TileEntitySacrificialBowl::isEmpty));
+        sacrifice(victim);
+        assertFalse(bowl.isWaitingForSacrifice());
+        tick(ritual.getDurationTicks());
+        assertFalse(bowl.isRitualActive());
+        assertTrue(offerings.stream().allMatch(TileEntitySacrificialBowl::isEmpty));
+        assertEquals(1, world.drops.size());
+        assertEquals(output, world.drops.getFirst().getItem().getItem().getRegistryName());
+    }
+
+    @Test
+    void fishAndFlyingSacrificesUseFfdRegistryIds() {
+        for (String id : List.of("possess_guardian", "possess_elder_guardian", "wild_drowned")) {
+            RitualSacrifice fish = RitualRecipeManager.getById(id).getSacrifice();
+            assertTrue(fish.matches(new FfdEntityFixtures.Cod(world)));
+            assertTrue(fish.matches(new FfdEntityFixtures.Salmon(world)));
+            assertTrue(fish.matches(new FfdEntityFixtures.TropicalFish(world)));
+            assertTrue(fish.matches(new FfdEntityFixtures.Pufferfish(world)));
+            assertFalse(fish.matches(new net.minecraft.entity.passive.EntitySquid(world)));
+        }
+        RitualSacrifice flying = RitualRecipeManager.getById("possess_phantom").getSacrifice();
+        assertTrue(flying.matches(new FfdEntityFixtures.Bee(world)));
+        assertTrue(flying.matches(new FfdEntityFixtures.Allay(world)));
+        assertFalse(flying.matches(new FfdEntityFixtures.Goat(world)));
+    }
+
+    @Test
+    void possessedBeeSeeksOnlyLoadedFfdNests() throws Exception {
+        var bee = new EntityPossessedBee(world);
+        bee.setPosition(0, 64, 0);
+        var near = new BlockPos(1, 64, 0);
+        var far = new BlockPos(6, 64, 0);
+        world.states.put(near, FfdContent.block("bee_nest").getDefaultState());
+        world.states.put(far, FfdContent.block("bee_nest").getDefaultState());
+        world.unloaded.add(near);
+        Method find = EntityPossessedBee.class.getDeclaredMethod("findNearestBeeNest");
+        find.setAccessible(true);
+        assertEquals(far, find.invoke(bee));
+        world.unloaded.clear();
+        assertEquals(near, find.invoke(bee));
+    }
+
+    @Test
     void beeSourceUsesChickenAndDoesNotRequireItsOwnHoneyProgression() {
         RitualDefinition bee = RitualRecipeManager.getById("possess_bee");
         assertEquals("c:chickens", bee.getSacrifice().getTag());
         Set<net.minecraft.item.Item> blocked = Set.of(ModItems.CURSED_HONEY,
-                net.minecraft.item.Item.getItemFromBlock(ModBlocks.BEE_NEST), ModItems.CHALK_ORANGE,
+                FfdContent.item("bee_nest"), ModItems.CHALK_ORANGE,
                 ModItems.AFRIT_ESSENCE, ModItems.MARID_ESSENCE, ModItems.DEMONIC_MEAT);
         for (RitualIngredient cost : bee.getAdditionalIngredients()) {
             assertFalse(blocked.contains(cost.createDisplayStack().getItem()));
@@ -262,6 +364,12 @@ class EssenceSourceFlowTest {
                 case 'L' -> ModBlocks.CHALK_GLYPH_LIME;
                 case 'O' -> ModBlocks.CHALK_GLYPH_ORANGE;
                 case 'R' -> ModBlocks.CHALK_GLYPH_RED;
+                case 'A' -> ModBlocks.CHALK_GLYPH_LIGHT_BLUE;
+                case 'B' -> ModBlocks.CHALK_GLYPH_BROWN;
+                case 'C' -> ModBlocks.CHALK_GLYPH_CYAN;
+                case 'E' -> ModBlocks.CHALK_GLYPH_GREEN;
+                case 'M' -> ModBlocks.CHALK_GLYPH_MAGENTA;
+                case 'P' -> ModBlocks.CHALK_GLYPH_PINK;
                 case '1' -> ModBlocks.LARGE_CANDLE;
                 case '3' -> ModBlocks.SPIRIT_ATTUNED_CRYSTAL;
                 case '2', '4' -> Blocks.SKULL;
