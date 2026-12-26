@@ -13,7 +13,7 @@
     {
       "type": "text",
       "title": "",
-      "text": "The $(#AA00AA)Djinni$() miner harvests most general ores. It is able to mine faster and more efficiently.$(br) The greater power of the djinni it damages the magic lamp relatively quickly.$(br)"
+      "text": "The $(#AA00AA)Djinni$() miner gathers only ores. Its lamp has 400 durability and takes 300 ticks per cycle before enchantments. You can upgrade a used Foliot lamp. The new lamp starts at full durability and takes its name from the binding book."
     },
     {
       "type": "occultism:ritual",

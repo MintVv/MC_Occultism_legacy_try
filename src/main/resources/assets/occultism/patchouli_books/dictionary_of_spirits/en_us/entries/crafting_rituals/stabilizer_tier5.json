@@ -13,12 +13,7 @@
     {
       "type": "text",
       "title": "",
-      "text": "This extremely advanced stabilizer maybe is inhabited by a $(#AA00AA)Ancient Spirit$() that supports$(br) the dimensional matrix in keeping the storage dimension stable, thus allowing to store even more items.$(br2)By default each Tier 5 Stabilizer $()"
-    },
-    {
-      "type": "text",
-      "title": "",
-      "text": "adds $(bold)1024$() item types and 8196000 items storage capacity.$(br2)"
+      "text": "Activate Ronaza's Contact with a Tier 4 stabilizer and sacrifice an enderman. Tier 5 adds $(bold)4096$() slots by default. Six bring a regular controller to $(bold)24704$() slots. Older configurations retain their stabilizerTier5Slots value."
     },
     {
       "type": "occultism:ritual",

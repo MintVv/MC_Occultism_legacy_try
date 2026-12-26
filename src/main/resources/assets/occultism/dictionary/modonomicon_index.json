@@ -3303,6 +3303,18 @@
               "detail": "Recipe: occultism:spirit_fire/spirit_attuned_gem"
             },
             {
+              "type": "modonomicon:crafting_recipe",
+              "condition": {
+                "type": "modonomicon:none"
+              },
+              "id": "recipe_crystal",
+              "recipe_id_1": "occultism:crafting/spirit_attuned_crystal",
+              "sort_number": 5,
+              "title": "",
+              "text": "",
+              "detail": "Recipe: occultism:crafting/spirit_attuned_crystal"
+            },
+            {
               "type": "modonomicon:spotlight",
               "condition": {
                 "type": "modonomicon:none"
@@ -5183,6 +5195,18 @@
               "title": "",
               "text": "",
               "detail": "Recipe: occultism:ritual/craft_witherite_dust"
+            },
+            {
+              "type": "modonomicon:crafting_recipe",
+              "condition": {
+                "type": "modonomicon:none"
+              },
+              "id": "impure_recipe",
+              "recipe_id_1": "occultism:crafting/chalk_black_impure",
+              "sort_number": 3,
+              "title": "",
+              "text": "",
+              "detail": "Recipe: occultism:crafting/chalk_black_impure"
             },
             {
               "type": "occultism:spirit_fire_recipe",

@@ -81,6 +81,22 @@ processResources {
     }
 }
 
+processTestResources {
+    def vanilla = tasks.named('downloadClientJar').get()
+    def clientJar = vanilla.dest
+    if (!clientJar.isFile()) {
+        dependsOn vanilla
+    }
+    def vanillaRecipes = ['red_dye_from_poppy', 'purple_dye', 'yellow_dye_from_dandelion', 'gray_dye',
+                          'ender_eye', 'end_crystal', 'sea_lantern', 'gold_block', 'diamond_block', 'emerald_block',
+                          'iron_pickaxe', 'diamond_pickaxe', 'hopper', 'stone_button', 'quartz_block',
+                          'noteblock', 'golden_apple', 'beacon']
+    inputs.property('vanillaRecipes', vanillaRecipes)
+    from(zipTree(clientJar)) {
+        include vanillaRecipes.collect { "assets/minecraft/recipes/${it}.json" }
+    }
+}
+
 test {
     useJUnitPlatform()
     javaLauncher.set(javaToolchains.launcherFor {

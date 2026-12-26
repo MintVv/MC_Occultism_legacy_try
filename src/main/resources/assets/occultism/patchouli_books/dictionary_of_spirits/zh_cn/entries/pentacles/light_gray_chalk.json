@@ -22,6 +22,11 @@
       "text": "由于成本相对较低，且具有天然的魔法特性，这种材料成为神秘学研习者最常用的阵基选择，几乎能在所有五芒星阵中替代白色粉笔。$(br)"
     },
     {
+      "type": "crafting",
+      "recipe": "occultism:chalk_light_gray_impure",
+      "text": ""
+    },
+    {
       "type": "occultism:spirit_fire",
       "output": "occultism:chalk_light_gray",
       "anchor": "recipe"

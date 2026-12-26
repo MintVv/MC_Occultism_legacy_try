@@ -1,5 +1,5 @@
 {
-  "name": "Dragonyst Dust",
+  "name": "龙晶粉",
   "icon": "occultism:dragonyst_dust",
   "category": "crafting_rituals",
   "sortnum": 49,
@@ -13,7 +13,7 @@
     {
       "type": "text",
       "title": "",
-      "text": "Dragonyst dust is the rarest and most powerful dust, used for$(br) the highest tier eldritch crafting. It is crafted using the$(br) essence of the $(#AA00AA)Marid$() and requires extremely rare materials$(br) from the End.$(br)"
+      "text": "在魔王制作阵的十只供品碗中放入两份紫水晶粉、一份粉碎末地石、四颗末地水晶和三瓶龙息。用已绑定的魔王之书启动仪式，获得一份龙晶粉。再准备一份紫水晶粉和一个紫颂果，即可把含杂白色粉笔制成含杂品红色粉笔。"
     },
     {
       "type": "occultism:ritual",

@@ -200,6 +200,9 @@ public class ItemStorageRemote extends Item {
      */
     @Nullable
     public static IStorageController getStorageController(ItemStack stack, @Nullable World world) {
+        if (stack == null || stack.isEmpty() || !(stack.getItem() instanceof ItemStorageRemote)) {
+            return null;
+        }
         GlobalBlockPos reference = getLinkedControllerPosition(stack);
         if (reference == null || reference.getPos() == null) {
             return null;
@@ -210,7 +213,7 @@ public class ItemStorageRemote extends Item {
             return null;
         }
         TileEntity tile = targetWorld.getTileEntity(reference.getPos());
-        return tile instanceof IStorageController ? (IStorageController) tile : null;
+        return tile instanceof IStorageController && !tile.isInvalid() ? (IStorageController) tile : null;
     }
 
     @Nullable

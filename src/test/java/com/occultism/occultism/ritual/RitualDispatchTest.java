@@ -147,6 +147,31 @@ class RitualDispatchTest {
     }
 
     @Test
+    void rejectingAllThreeHuntSpawnsGrantsNeitherSkullNorReceipt() {
+        var rejecting = new RitualTestWorld(false) {
+            int attempts;
+            @Override public boolean spawnEntity(Entity entity) {
+                if (entity instanceof net.minecraft.entity.monster.EntityWitherSkeleton) {
+                    attempts++;
+                    return false;
+                }
+                return super.spawnEntity(entity);
+            }
+        };
+        world = rejecting;
+        world.placeFoliotPentacle(BlockPos.ORIGIN);
+        bowl = world.installBowl(BlockPos.ORIGIN, true);
+        var catcher = receiver(1, ModBlocks.SILVER_SACRIFICIAL_BOWL);
+        var skull = new RitualResult(new ItemStack(Items.SKULL, 1, 1));
+        var summon = new RitualEntityToSummon(new ResourceLocation("minecraft", "wither_skeleton"), 3);
+        start(new RitualDefinition("rejected_hunt", "rejected_hunt", null, "summon_foliot", "summon_wild_hunt",
+                new RitualIngredient(Items.BOOK, 1), skull, skull, 1, null, null, summon, null, null, -1));
+        assertEquals(3, rejecting.attempts);
+        assertTrue(catcher.isEmpty());
+        assertTrue(world.drops.isEmpty());
+    }
+
+    @Test
     void aNamingRitualCarriesTheBoundSpiritNameToItsResult() {
         startWithNamedActivation(definition("naming_dispatch", "craft_with_spirit_name", null, null, null, 20));
 

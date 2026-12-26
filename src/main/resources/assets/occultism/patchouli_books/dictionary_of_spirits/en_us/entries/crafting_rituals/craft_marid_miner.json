@@ -13,7 +13,7 @@
     {
       "type": "text",
       "title": "",
-      "text": "The $(#AA00AA)Marid$() miner is the most powerful miner spirit, it has the fasted mining speed and best magic lamp$(br) preservation. Unlike other miner spirits they also can mine the rarest ores, such as $(item)ancient debris$() and $(item)Iesnium Ore$().$(br)"
+      "text": "The $(#AA00AA)Marid$() miner gathers gold, silver, diamond and Iesnium ores. It can also find a rare $(item)Mining Dimension Core Piece$(). Its lamp has 1600 durability and takes 100 ticks per cycle before enchantments. You can upgrade a used Afrit lamp."
     },
     {
       "type": "occultism:ritual",

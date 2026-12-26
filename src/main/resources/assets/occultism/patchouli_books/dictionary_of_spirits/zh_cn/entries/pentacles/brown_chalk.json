@@ -33,6 +33,11 @@
       "text": "要获得用来制作$(item)棕色粉笔$()的$(item)残暴灵髓$()，你需要$(l:possession_rituals/possess_goat)召唤并击杀一只仁慈之山羊$(/l)。$(br)"
     },
     {
+      "type": "crafting",
+      "recipe": "occultism:chalk_brown_impure",
+      "text": ""
+    },
+    {
       "type": "occultism:spirit_fire",
       "output": "occultism:chalk_brown",
       "anchor": "recipe"

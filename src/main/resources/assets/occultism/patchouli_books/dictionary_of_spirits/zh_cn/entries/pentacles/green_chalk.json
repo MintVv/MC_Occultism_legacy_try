@@ -27,6 +27,11 @@
       "anchor": "ritual"
     },
     {
+      "type": "crafting",
+      "recipe": "occultism:chalk_green_impure",
+      "text": ""
+    },
+    {
       "type": "occultism:spirit_fire",
       "output": "occultism:chalk_green",
       "anchor": "recipe"

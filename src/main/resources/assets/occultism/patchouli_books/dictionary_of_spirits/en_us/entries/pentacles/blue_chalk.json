@@ -38,14 +38,14 @@
       "text": "To obtain the essence of a $(#AA00AA)Marid$() for $(item)Blue Chalk$() you need to$(br) $(l:summoning_rituals/marid_essence)summon and kill an Unbound Marid$(/l).$(br)"
     },
     {
+      "type": "crafting",
+      "recipe": "occultism:chalk_blue_impure",
+      "text": ""
+    },
+    {
       "type": "occultism:spirit_fire",
       "output": "occultism:chalk_blue",
       "anchor": "recipe"
-    },
-    {
-      "type": "crafting",
-      "recipe": "occultism:chalk_blue_impure",
-      "text": "Recipe."
     }
   ]
 }

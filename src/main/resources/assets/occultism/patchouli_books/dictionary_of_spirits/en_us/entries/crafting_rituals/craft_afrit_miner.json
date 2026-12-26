@@ -13,7 +13,7 @@
     {
       "type": "text",
       "title": "",
-      "text": "The $(#AA00AA)Afrit$() miner harvests ores, like djinni miners, and additionally$(br) mines harder ores. This miner is faster and more efficient$(br) than the djinnis, causing less damage to the magic lamp with each use.$(br)"
+      "text": "The $(#AA00AA)Afrit$() miner gathers iron, gold, Nether quartz and Iesnium ores, among others. Its lamp has 800 durability and takes 200 ticks per cycle before enchantments. You can upgrade a used Djinni lamp."
     },
     {
       "type": "occultism:ritual",

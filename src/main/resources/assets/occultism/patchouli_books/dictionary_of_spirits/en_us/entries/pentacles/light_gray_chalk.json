@@ -22,6 +22,11 @@
       "text": "Due to its relatively low cost and inherent magical properties, it is the most common$(br) foundation option among practitioners of occultism, capable of replacing white chalk$(br) in almost all pentacles.$(br)"
     },
     {
+      "type": "crafting",
+      "recipe": "occultism:chalk_light_gray_impure",
+      "text": ""
+    },
+    {
       "type": "occultism:spirit_fire",
       "output": "occultism:chalk_light_gray",
       "anchor": "recipe"

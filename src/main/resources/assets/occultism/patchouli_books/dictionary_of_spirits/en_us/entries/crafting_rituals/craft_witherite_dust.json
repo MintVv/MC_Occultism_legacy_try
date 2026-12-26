@@ -1,5 +1,5 @@
 {
-  "name": "Withertite Dust",
+  "name": "Witherite Dust",
   "icon": "occultism:witherite_dust",
   "category": "crafting_rituals",
   "sortnum": 38,
@@ -13,7 +13,7 @@
     {
       "type": "text",
       "title": "",
-      "text": "Withertite dust is a powerful ingredient for dark rituals.$(br) It is crafted using the essence of the $(#AA00AA)Afrit$() and$(br) requires rare materials from the Nether.$(br)"
+      "text": "Activate the Afrit crafting pentacle with a bound Afrit book. Wither Skeletons in the Wild Hunt can drop skulls. Save one for this ritual in addition to the three needed to summon the Wither. Each ritual yields three Witherite Dust."
     },
     {
       "type": "occultism:ritual",

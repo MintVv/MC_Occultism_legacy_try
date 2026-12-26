@@ -13,12 +13,7 @@
     {
       "type": "text",
       "title": "",
-      "text": "Storage Stabilizers increase the storage space in the storage dimension of the storage actuator.$(br) The higher the tier of the stabilizer, the more additional storage it provides.$(br) The following entries will show you how to craft $()"
-    },
-    {
-      "type": "text",
-      "title": "",
-      "text": "each tier.$(br)"
+      "text": "Stabilizers add slots to ordinary controllers. The storage section of config/occultism.cfg controls the slot bonus at each tier and the number of built-in stabilizers in a stabilized controller."
     },
     {
       "type": "text",
@@ -51,24 +46,19 @@
     {
       "type": "text",
       "title": "Upgrading",
-      "text": "It is $(bold)safe to destroy a storage stabilizer$() to upgrade it. The items$(br) in the $(l:storage/storage_controller)Storage Actuator$(/l) will not be lost or dropped - you simply cannot add new items$(br) until you add enough storage stabilizers to have free slots again.$(br)",
+      "text": "Removing a stabilizer hides slots above the new capacity. Their contents stay saved. Restore enough capacity to access them again. You can still deposit into active slots that have room.",
       "anchor": "upgrade"
     },
     {
       "type": "text",
       "title": "Build Instructions",
-      "text": "Storage controllers need to point at the $(l:crafting_rituals/craft_dimensional_matrix)Dimensional Matrix$(/l), that means $(bold)one block above the $(l:storage/storage_controller)Storage Actuator$(/l)$().$(br2) $(br) They can be $(bold)up to 5 blocks away$() from the Dimensional Matrix, and need to be in$()",
+      "text": "Point each stabilizer at the $(l:crafting_rituals/craft_dimensional_matrix)Dimensional Matrix$(/l), $(bold)one block above$() the $(l:storage/storage_controller)Storage Actuator$(/l). Keep a clear line of sight and place it within five blocks of the matrix.",
       "anchor": "build_instructions"
     },
     {
       "type": "text",
-      "title": "Build Instructions",
-      "text": "$(br) a straight line of sight. See the next page for a possible very simple setup.$(br)"
-    },
-    {
-      "type": "text",
       "title": "",
-      "text": "$(bold)Note:$() You do not need all 4 stabilizers, even one will increase your storage.$(br) In addition, the up and down directions also work.$(br)",
+      "text": "You can use all six directions, including up and down. Each direction counts only the first stabilizer, and only if it faces the matrix. Regular and dark stabilizers can be mixed.",
       "anchor": "demo"
     }
   ]

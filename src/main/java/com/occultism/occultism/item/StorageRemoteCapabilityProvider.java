@@ -5,6 +5,7 @@ import javax.annotation.Nullable;
 import com.occultism.occultism.api.common.blockentity.IStorageController;
 import com.occultism.occultism.api.common.blockentity.IStorageControllerProxy;
 import com.occultism.occultism.api.common.data.GlobalBlockPos;
+import com.occultism.occultism.util.LinkedStorageHandler;
 
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.EnumFacing;
@@ -65,6 +66,6 @@ public final class StorageRemoteCapabilityProvider implements IStorageController
             return null;
         }
         IStorageController controller = this.getController();
-        return controller == null ? null : (T) controller.getStorageItemHandler();
+        return controller == null ? null : (T) new LinkedStorageHandler(this, controller);
     }
 }

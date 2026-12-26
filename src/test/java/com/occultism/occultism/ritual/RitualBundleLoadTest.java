@@ -26,6 +26,7 @@ import net.minecraft.block.material.Material;
 import net.minecraft.init.Bootstrap;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemBlock;
+import net.minecraft.item.ItemStack;
 import net.minecraft.util.ResourceLocation;
 import net.minecraftforge.fml.common.registry.ForgeRegistries;
 import org.junit.jupiter.api.BeforeAll;
@@ -133,6 +134,27 @@ public class RitualBundleLoadTest {
             checked++;
         }
         assertEquals(8, checked);
+    }
+
+    @Test
+    void minerUpgradesAcceptUsedLampsButStillRequireTheCorrectTier() {
+        RitualRecipeManager.load();
+        var tiers = List.of(ModItems.MINER_FOLIOT_UNSPECIALIZED, ModItems.MINER_DJINNI_ORES,
+                ModItems.MINER_AFRIT_DEEPS, ModItems.MINER_MARID_MASTER);
+        var upgrades = List.of("craft_miner_djinni_ores", "craft_miner_afrit_deeps", "craft_miner_marid_master",
+                "misc_miner_ancient_eldritch");
+        for (int i = 0; i < tiers.size(); i++) {
+            var inputs = RitualRecipeManager.getById(upgrades.get(i)).getAdditionalIngredients();
+            var lamp = tiers.get(i);
+            int expected = i == 3 ? 8 : 1;
+            assertEquals(expected, inputs.stream().filter(cost -> cost.matches(new ItemStack(lamp))).count());
+            assertEquals(expected, inputs.stream().filter(cost -> cost.matches(new ItemStack(lamp, 1, 1))).count(), upgrades.get(i));
+            assertEquals(expected, inputs.stream().filter(cost -> cost.matches(new ItemStack(lamp, 1, lamp.getMaxDamage() - 1))).count());
+            var wrong = new ItemStack(tiers.get((i + 1) % tiers.size()), 1, 1);
+            assertTrue(inputs.stream().noneMatch(cost -> cost.matches(wrong)));
+        }
+        var hunt = RitualRecipeManager.getById("summon_wild_hunt").getActivationIngredient();
+        assertFalse(hunt.matches(new ItemStack(net.minecraft.init.Items.SKULL, 1, 1)));
     }
 
     @Test
@@ -244,8 +266,14 @@ public class RitualBundleLoadTest {
             }
             if (!FfdContent.MOVED_BLOCKS.contains(block.getRegistryName().getPath())
                     && !Item.REGISTRY.containsKey(block.getRegistryName())) {
-                Item.REGISTRY.putObject(block.getRegistryName(),
-                        new ItemBlock(block).setRegistryName(block.getRegistryName()));
+                ItemBlock item = switch (block) {
+                    case com.occultism.occultism.block.BlockStorageController controller ->
+                            new com.occultism.occultism.item.ItemBlockStorageController(controller);
+                    case com.occultism.occultism.block.BlockStableWormhole wormhole ->
+                            new com.occultism.occultism.item.ItemBlockStableWormhole(wormhole);
+                    default -> new ItemBlock(block);
+                };
+                Item.REGISTRY.putObject(block.getRegistryName(), item.setRegistryName(block.getRegistryName()));
             }
         }
     }

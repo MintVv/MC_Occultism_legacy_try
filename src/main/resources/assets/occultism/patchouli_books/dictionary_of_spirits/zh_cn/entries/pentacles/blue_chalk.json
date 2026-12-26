@@ -33,14 +33,14 @@
       "text": "要获得用来制作$(item)蓝色粉笔$()的$(#AA00AA)魔王$()灵髓，你需要$(l:summoning_rituals/marid_essence)召唤并击杀一只未受缚的魔王$(/l)。$(br)"
     },
     {
+      "type": "crafting",
+      "recipe": "occultism:chalk_blue_impure",
+      "text": ""
+    },
+    {
       "type": "occultism:spirit_fire",
       "output": "occultism:chalk_blue",
       "anchor": "recipe"
-    },
-    {
-      "type": "crafting",
-      "recipe": "occultism:chalk_blue_impure",
-      "text": "配方。"
     }
   ]
 }

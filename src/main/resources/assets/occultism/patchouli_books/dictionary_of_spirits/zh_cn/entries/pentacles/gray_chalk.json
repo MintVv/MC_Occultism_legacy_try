@@ -39,6 +39,11 @@
       "anchor": "ore_dupe"
     },
     {
+      "type": "crafting",
+      "recipe": "occultism:chalk_gray_impure",
+      "text": ""
+    },
+    {
       "type": "occultism:spirit_fire",
       "output": "occultism:chalk_gray",
       "anchor": "recipe"

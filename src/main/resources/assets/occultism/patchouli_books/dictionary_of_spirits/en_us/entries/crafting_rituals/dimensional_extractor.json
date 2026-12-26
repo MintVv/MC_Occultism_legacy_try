@@ -23,13 +23,13 @@
     {
       "type": "text",
       "title": "Using",
-      "text": "It's very simple to use: just place your machines/spirits on top of it$(br)  and connect an inventory directly below that accepts items from the top side.$(br2)  NOTE: If the inventory is full, the djinn will simply discard the $()",
+      "text": "Place the mineshaft above the extractor and a chest below it. If the chest fills, the shaft uses its own output slots. If the whole batch cannot fit, mining pauses without spending durability.$(br)Have a crusher take ores from that chest and put $()",
       "anchor": "use"
     },
     {
       "type": "text",
       "title": "Using",
-      "text": "excess items.$(br)"
+      "text": "dust in a second chest. Have a smelter take the dust and deposit ingots in a storage controller."
     }
   ]
 }

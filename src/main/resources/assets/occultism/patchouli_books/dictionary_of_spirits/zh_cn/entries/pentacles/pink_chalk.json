@@ -33,6 +33,11 @@
       "text": "要获得用来制作$(item)粉红色粉笔$()的$(item)恶魔肉$()，你需要$(l:possession_rituals/possess_zombie_piglin)召唤并击杀一只被附身的僵尸猪灵$(/l)。$(br)"
     },
     {
+      "type": "crafting",
+      "recipe": "occultism:chalk_pink_impure",
+      "text": ""
+    },
+    {
       "type": "occultism:spirit_fire",
       "output": "occultism:chalk_pink",
       "anchor": "recipe"

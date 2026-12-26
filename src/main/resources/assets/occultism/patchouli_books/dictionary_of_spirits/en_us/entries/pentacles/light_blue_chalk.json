@@ -22,6 +22,11 @@
       "text": "Although it is basically made of ice, the magic present prevents it from melting.$(br)"
     },
     {
+      "type": "crafting",
+      "recipe": "occultism:chalk_light_blue_impure",
+      "text": ""
+    },
+    {
       "type": "occultism:spirit_fire",
       "output": "occultism:chalk_light_blue",
       "anchor": "recipe"

@@ -132,7 +132,7 @@ class PortedResourceContractTest {
                 "TileEntityStableWormhole.java"));
         assertTrue(wormhole.contains("DimensionManager.getWorld(this.linkedDimension)"));
         assertTrue(wormhole.contains("CapabilityItemHandler.ITEM_HANDLER_CAPABILITY"));
-        assertTrue(wormhole.contains("controller.getCapability(capability, facing)"));
+        assertTrue(wormhole.contains("new LinkedStorageHandler(this, controller)"));
         assertTrue(wormhole.contains("if (tile instanceof TileEntityStorageController)"));
         assertTrue(wormhole.contains("this.clearLinkedController()"));
     }

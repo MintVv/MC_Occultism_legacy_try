@@ -22,6 +22,11 @@
       "text": "附身是召唤的一种变体，由几何结构的改变和黄色符文的附加所引发，使得魔灵能够以与其常规形态不同的躯体（物质牢笼）显现。"
     },
     {
+      "type": "crafting",
+      "recipe": "occultism:chalk_yellow_impure",
+      "text": ""
+    },
+    {
       "type": "occultism:spirit_fire",
       "output": "occultism:chalk_gold",
       "anchor": "recipe"

@@ -31,8 +31,8 @@ public class MessageUpdateStacks implements IMessage {
 
     public static final int MAX_COMPRESSED_PAYLOAD = 1024 * 1024;
     public static final int MAX_UNCOMPRESSED_PAYLOAD = 8 * 1024 * 1024;
-    public static final int MAX_STACK_ENTRIES = 32768;
-    public static final int MAX_STACK_COUNT = 16 * 1024 * 1024;
+    public static final int MAX_STACK_ENTRIES = 65536;
+    public static final int MAX_STACK_COUNT = Integer.MAX_VALUE;
 
     private static final int DEFAULT_BUFFER_SIZE = 2048;
 
@@ -80,6 +80,8 @@ public class MessageUpdateStacks implements IMessage {
     @Override
     public void fromBytes(ByteBuf buf) {
         this.valid = false;
+        this.stacks = Collections.emptyList();
+        this.payload = new byte[0];
         try {
             this.usedSlots = readBoundedVarInt(buf, MAX_STACK_ENTRIES);
             this.maxSlots = readBoundedVarInt(buf, MAX_STACK_ENTRIES);
@@ -204,12 +206,17 @@ public class MessageUpdateStacks implements IMessage {
         if (this.stacks.size() > MAX_STACK_ENTRIES) {
             throw new IllegalArgumentException("Too many storage stack entries");
         }
-        ByteBuf data = Unpooled.buffer(Math.max(DEFAULT_BUFFER_SIZE, DEFAULT_BUFFER_SIZE * this.stacks.size()));
+        ByteBuf data = Unpooled.buffer(DEFAULT_BUFFER_SIZE, MAX_UNCOMPRESSED_PAYLOAD);
         try {
             data.writeInt(this.stacks.size());
             for (ItemStack stack : this.stacks) {
-                ByteBufUtils.writeItemStack(data, stack == null ? ItemStack.EMPTY : stack);
-                data.writeInt(stack == null ? 0 : stack.getCount());
+                // The 1.12 stack header stores a signed byte. The trailing int carries the actual quantity.
+                ItemStack header = stack.copy();
+                if (!header.isEmpty()) {
+                    header.setCount(1);
+                }
+                ByteBufUtils.writeItemStack(data, header);
+                data.writeInt(stack.getCount());
             }
             byte[] raw = new byte[data.readableBytes()];
             data.getBytes(data.readerIndex(), raw);

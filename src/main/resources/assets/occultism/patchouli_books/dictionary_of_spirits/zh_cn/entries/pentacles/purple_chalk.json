@@ -22,6 +22,11 @@
       "text": "灌注是一种极为不同的仪式类型，因为召唤和附身是将活物带入这个世界，而灌注则是创造出束缚有魔灵的物体。$(br)"
     },
     {
+      "type": "crafting",
+      "recipe": "occultism:chalk_purple_impure",
+      "text": ""
+    },
+    {
       "type": "occultism:spirit_fire",
       "output": "occultism:chalk_purple",
       "anchor": "recipe"

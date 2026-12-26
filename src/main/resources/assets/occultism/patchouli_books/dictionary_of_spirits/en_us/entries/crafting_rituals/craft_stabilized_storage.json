@@ -13,12 +13,12 @@
     {
       "type": "text",
       "title": "",
-      "text": "Forging the $(item)Stabilized Dimensional Storage Actuator$() is one service provide by $(#AA00AA)Eldritch Spirits$(),$(br) this block will helps occult masters twist space, placing the stabilizers in the same$(br) position as the actuator in some extra-planar $()"
+      "text": "Use a Note Block at Ronaza's Contact and sacrifice a shulker. Offer a controller, six Tier 5 stabilizers (regular or dark) and two Echo Dust. The ritual consumes all offerings at completion and preserves the inventory of the controller it consumes.$()"
     },
     {
       "type": "text",
       "title": "",
-      "text": "dimension invisible even to the best eyes.$(br) By default this item receives two bonus stabilizer tier 5$(br) Other external stabilizers do not affect this block.$(br) The recipe keep items inside!$(br)"
+      "text": "$(br)The stabilized controller defaults to eight built-in Tier 5 stabilizers and $(bold)32896$() slots. External stabilizers add no slots. Existing configuration values apply."
     },
     {
       "type": "occultism:ritual",

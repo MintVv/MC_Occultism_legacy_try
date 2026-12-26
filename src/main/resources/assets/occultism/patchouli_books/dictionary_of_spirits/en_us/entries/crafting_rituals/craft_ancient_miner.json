@@ -13,7 +13,12 @@
     {
       "type": "text",
       "title": "",
-      "text": "By compressing $(#AA00AA)MMM$() you get an extremely powerful miner, but something starts watching you.$(br) $(item)Mining Dimension Core Piece$() are a extremely rarely mined by a Marid.$(br)"
+      "text": "Marid miners can find a rare $(item)Mining Dimension Core Piece$(). Place eight Marid miner lamps in separate bowls at $(l:pentacles/contact_eldritch_spirit)Ronaza's Contact$(/l). Used lamps work too. Activate the golden bowl with the core piece, then sacrifice a creeper.$(br)The ancient lamp $()"
+    },
+    {
+      "type": "text",
+      "title": "",
+      "text": "has 3200 durability. Without enchantments, each 15-tick cycle yields nine items or one core piece."
     },
     {
       "type": "occultism:ritual",

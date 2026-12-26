@@ -49,6 +49,12 @@
       "anchor": "recipe_gem"
     },
     {
+      "type": "crafting",
+      "recipe": "occultism:spirit_attuned_crystal",
+      "text": "",
+      "anchor": "recipe_crystal"
+    },
+    {
       "type": "spotlight",
       "item": "minecraft:skull:1",
       "text": "",

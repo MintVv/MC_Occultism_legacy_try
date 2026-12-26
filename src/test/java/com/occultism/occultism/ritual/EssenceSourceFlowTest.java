@@ -13,7 +13,6 @@ import java.util.Random;
 import java.util.Set;
 import java.util.UUID;
 
-import com.google.gson.Gson;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
@@ -51,14 +50,11 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 import net.minecraft.world.storage.loot.LootContext;
 import net.minecraft.world.storage.loot.LootTable;
-import net.minecraft.world.storage.loot.LootTableManager;
-import net.minecraftforge.common.ForgeHooks;
 import net.minecraftforge.common.crafting.CraftingHelper;
 import net.minecraftforge.common.crafting.JsonContext;
 import net.minecraftforge.event.entity.living.LivingDeathEvent;
 import net.minecraftforge.event.world.WorldEvent;
 import net.minecraftforge.fml.common.gameevent.TickEvent;
-import net.minecraftforge.fml.common.registry.EntityEntry;
 import net.minecraftforge.fml.common.registry.ForgeRegistries;
 import net.minecraftforge.fml.relauncher.Side;
 import org.junit.jupiter.api.AfterEach;
@@ -83,16 +79,9 @@ class EssenceSourceFlowTest {
         if (TileEntity.getKey(TileEntitySacrificialBowl.class) == null) {
             TileEntity.register("occultism:sacrificial_bowl", TileEntitySacrificialBowl.class);
         }
-        register("possessed_bee", EntityPossessedBee.class);
-        register("afrit_wild", EntityAfritWild.class);
-        register("marid_wild", EntityMaridWild.class);
-    }
-
-    private static void register(String id, Class<? extends Entity> type) {
-        ResourceLocation key = new ResourceLocation("occultism", id);
-        if (!ForgeRegistries.ENTITIES.containsKey(key)) {
-            ForgeRegistries.ENTITIES.register(new EntityEntry(type, id).setRegistryName(key));
-        }
+        RitualEntityFixtures.register("possessed_bee", EntityPossessedBee.class);
+        RitualEntityFixtures.register("afrit_wild", EntityAfritWild.class);
+        RitualEntityFixtures.register("marid_wild", EntityMaridWild.class);
     }
 
     @BeforeEach
@@ -437,20 +426,10 @@ class EssenceSourceFlowTest {
     }
 
     private ItemStack rolledEssence(EntityLiving entity, String id, net.minecraft.item.Item expected) throws Exception {
-        Method location = entity.getClass().getDeclaredMethod("getLootTable");
-        location.setAccessible(true);
-        ResourceLocation key = (ResourceLocation) location.invoke(entity);
-        assertEquals(new ResourceLocation("occultism", "entities/" + id), key);
-        Field gsonField = LootTableManager.class.getDeclaredField("GSON_INSTANCE");
-        gsonField.setAccessible(true);
-        LootTable table = ForgeHooks.loadLootTable((Gson) gsonField.get(null), key,
-                Files.readString(ASSETS.resolve("loot_tables/entities/" + id + ".json")), true, null);
+        LootTable table = RitualEntityFixtures.lootTable(entity, id);
         ItemStack found = ItemStack.EMPTY;
         for (int seed = 0; seed < 128; seed++) {
-            LootContext context = new LootContext(0, null, null, entity, player, DamageSource.causePlayerDamage(player)) {
-                @Override
-                public int getLootingModifier() { return 0; }
-            };
+            LootContext context = RitualEntityFixtures.lootContext(entity, player);
             for (ItemStack stack : table.generateLootForPools(new Random(seed), context)) {
                 assertEquals(expected, stack.getItem());
                 assertEquals(1, stack.getCount());

@@ -22,14 +22,14 @@
       "text": "尽管这种粉笔制作工艺复杂，它仍被鉴定为现存最古老的粉笔之一，甚至可能是人类有记录以来最古老的粉笔。纵使历经漫长岁月，它的具体用途至今仍鲜为人知，但你能感受到它无与伦比的稳定性。$(br)"
     },
     {
+      "type": "crafting",
+      "recipe": "occultism:chalk_cyan_impure",
+      "text": ""
+    },
+    {
       "type": "occultism:spirit_fire",
       "output": "occultism:chalk_cyan",
       "anchor": "recipe"
-    },
-    {
-      "type": "crafting",
-      "recipe": "occultism:chalk_cyan_impure",
-      "text": "配方。"
     }
   ]
 }

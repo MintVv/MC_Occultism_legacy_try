@@ -35,12 +35,7 @@
     {
       "type": "text",
       "title": "",
-      "text": "The $(#AA00AA)Foliot$() miner harvests only resources considered more basic and less precious.$(br) The mining process is quite slow, due to this the Foliot expends only minor$(br) amounts of energy, damaging the lamp it is housed in slowly over time.$()"
-    },
-    {
-      "type": "text",
-      "title": "",
-      "text": "$(br)"
+      "text": "The $(#AA00AA)Foliot$() miner gathers stone, cobblestone and common ores. Its lamp has 1000 durability and takes 400 ticks per cycle before enchantments. Each successful cycle costs one durability. A used lamp can still be upgraded."
     },
     {
       "type": "occultism:ritual",

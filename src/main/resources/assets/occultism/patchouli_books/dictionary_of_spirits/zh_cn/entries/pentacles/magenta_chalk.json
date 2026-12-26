@@ -7,7 +7,7 @@
     {
       "type": "text",
       "title": "末影能量",
-      "text": "龙之伟力尽凝于一笔：此乃紫色粉笔之神迹。$(br)魔灵与龙的关系尚不明确，但必定有所关联。$(br)",
+      "text": "龙之伟力尽凝于一笔：此乃品红色粉笔之神迹。$(br)魔灵与龙的关系尚不明确，但必定有所关联。$(br)",
       "anchor": "lore"
     },
     {
@@ -25,6 +25,11 @@
       "type": "occultism:ritual",
       "ritual": "craft_dragonyst_dust",
       "anchor": "ritual"
+    },
+    {
+      "type": "crafting",
+      "recipe": "occultism:chalk_magenta_impure",
+      "text": ""
     },
     {
       "type": "occultism:spirit_fire",

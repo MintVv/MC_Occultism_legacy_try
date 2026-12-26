@@ -33,14 +33,14 @@
       "text": "To obtain the essence of an $(#AA00AA)Afrit$() for $(item)Red Chalk$() you need to$(br) $(l:summoning_rituals/afrit_essence)summon and kill an Unbound Afrit$(/l).$(br)"
     },
     {
+      "type": "crafting",
+      "recipe": "occultism:chalk_red_impure",
+      "text": ""
+    },
+    {
       "type": "occultism:spirit_fire",
       "output": "occultism:chalk_red",
       "anchor": "recipe"
-    },
-    {
-      "type": "crafting",
-      "recipe": "occultism:chalk_red_impure",
-      "text": "Recipe."
     }
   ]
 }

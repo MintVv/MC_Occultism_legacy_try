@@ -93,7 +93,8 @@ public class BlockStorageStabilizer extends BlockModelOnly {
         }
         EnumFacing facing = state.getValue(FACING);
         BlockPos start = facing.getAxis().isHorizontal() ? pos.down() : pos;
-        for (int distance = 0; distance <= TileEntityStorageController.MAX_STABILIZER_DISTANCE; distance++) {
+        int reach = TileEntityStorageController.MAX_STABILIZER_DISTANCE + (facing == EnumFacing.DOWN ? 1 : 0);
+        for (int distance = 0; distance <= reach; distance++) {
             BlockPos candidate = start.offset(facing, distance);
             if (!worldIn.isBlockLoaded(candidate)) {
                 continue;

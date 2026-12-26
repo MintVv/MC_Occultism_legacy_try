@@ -7,7 +7,6 @@ import com.occultism.occultism.gui.ModGuiHandler;
 import com.occultism.occultism.tileentity.TileEntityStableWormhole;
 import com.occultism.occultism.tileentity.TileEntityStorageController;
 
-import net.minecraft.block.material.Material;
 import net.minecraft.block.properties.PropertyBool;
 import net.minecraft.block.state.BlockStateContainer;
 import net.minecraft.block.state.IBlockState;
@@ -24,12 +23,11 @@ import net.minecraft.world.IBlockAccess;
 import net.minecraft.world.World;
 import net.minecraftforge.common.DimensionManager;
 
-public class BlockStableWormhole extends BlockModelOnly {
+public class BlockStableWormhole extends BlockPortableStorage {
 
     public static final PropertyBool LINKED = PropertyBool.create("linked");
 
     public BlockStableWormhole() {
-        super(Material.ROCK);
         this.setDefaultState(this.blockState.getBaseState().withProperty(LINKED, Boolean.FALSE));
     }
 

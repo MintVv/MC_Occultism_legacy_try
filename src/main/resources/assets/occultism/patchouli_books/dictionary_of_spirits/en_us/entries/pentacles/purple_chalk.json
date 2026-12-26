@@ -22,6 +22,11 @@
       "text": "Infusions are an extremely different type of ritual, as while summoning and possession$(br) bring living creatures into the world, infusion creates objects bound to spirits.$(br)"
     },
     {
+      "type": "crafting",
+      "recipe": "occultism:chalk_purple_impure",
+      "text": ""
+    },
+    {
       "type": "occultism:spirit_fire",
       "output": "occultism:chalk_purple",
       "anchor": "recipe"

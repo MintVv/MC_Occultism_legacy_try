@@ -235,10 +235,16 @@ public class TileEntityDimensionalMineshaft extends TileEntity implements ITicka
             return null;
         }
         TileEntity tile = this.world.getTileEntity(this.pos.down(2));
-        return InventoryAccess.isInventory(tile, EnumFacing.UP) ? tile : null;
+        if (tile instanceof TileEntityStableWormhole portal) {
+            return portal.getLinkedStorageController() instanceof TileEntityStorageController controller ? controller : null;
+        }
+        return tile != null && !tile.isInvalid() && InventoryAccess.isInventory(tile, EnumFacing.UP) ? tile : null;
     }
 
     private ItemStack insertIntoInventory(TileEntity tile, ItemStack stack, EnumFacing side, boolean simulate) {
+        if (tile instanceof TileEntityStorageController controller) {
+            return controller.insertIntoStorage(stack, simulate);
+        }
         if (tile instanceof IInventory) {
             return simulate ? this.simulateInsertIntoInventory((IInventory) tile, stack, side)
                     : InventoryAccess.insert(tile, stack, side);
@@ -355,6 +361,31 @@ public class TileEntityDimensionalMineshaft extends TileEntity implements ITicka
             simulated.set(slot, existing.isEmpty() ? ItemStack.EMPTY : existing.copy());
         }
         TileEntity extractorTarget = this.getExtractorOutputTarget();
+        if (extractorTarget instanceof TileEntityStorageController controller) {
+            // Reserve only touched slots. Copying the entire stabilized inventory on each roll is expensive.
+            var reserved = new java.util.HashMap<Integer, ItemStack>();
+            for (ItemStack output : outputs) {
+                ItemStack remaining = output.copy();
+                for (int slot = 0; slot < controller.getStorageSlotCount() && !remaining.isEmpty(); slot++) {
+                    ItemStack current = reserved.getOrDefault(slot, controller.getStackInSlot(slot));
+                    if (!controller.isItemValidForSlot(slot, remaining) || (!current.isEmpty()
+                            && !net.minecraftforge.items.ItemHandlerHelper.canItemStacksStack(current, remaining))) {
+                        continue;
+                    }
+                    int accepted = Math.min(remaining.getCount(), controller.getStackLimit(remaining) - current.getCount());
+                    if (accepted > 0) {
+                        var updated = remaining.copy();
+                        updated.setCount(current.getCount() + accepted);
+                        reserved.put(slot, updated);
+                        remaining.shrink(accepted);
+                    }
+                }
+                if (!this.insertIntoOutputSlots(remaining, simulated).isEmpty()) {
+                    return false;
+                }
+            }
+            return true;
+        }
         NonNullList<ItemStack> simulatedExtractorInventory = extractorTarget instanceof IInventory
                 ? this.createInventorySimulation((IInventory) extractorTarget)
                 : null;

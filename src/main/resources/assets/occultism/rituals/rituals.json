@@ -3104,7 +3104,10 @@
     "activation_item": "occultism:book_of_binding_bound_djinni",
     "duration_ticks": 2400,
     "ingredients": [
-      "occultism:miner_foliot_unspecialized",
+      {
+        "item": "occultism:miner_foliot_unspecialized",
+        "metadata": 32767
+      },
       "occultism:iesnium_pickaxe",
       "#c:ingots/gold",
       "#c:gems/lapis",
@@ -3126,7 +3129,10 @@
     "activation_item": "occultism:book_of_binding_bound_afrit",
     "duration_ticks": 3600,
     "ingredients": [
-      "occultism:miner_djinni_ores",
+      {
+        "item": "occultism:miner_djinni_ores",
+        "metadata": 32767
+      },
       "occultism:iesnium_pickaxe",
       "occultism:spirit_attuned_crystal",
       "occultism:afrit_essence",
@@ -3149,7 +3155,10 @@
     "activation_item": "occultism:book_of_binding_bound_marid",
     "duration_ticks": 4800,
     "ingredients": [
-      "occultism:miner_afrit_deeps",
+      {
+        "item": "occultism:miner_afrit_deeps",
+        "metadata": 32767
+      },
       "occultism:iesnium_pickaxe",
       "occultism:spirit_attuned_crystal",
       "minecraft:diamond_pickaxe",
@@ -3872,14 +3881,14 @@
       "tag": "occultism:creepers"
     },
     "ingredients": [
-      "occultism:miner_marid_master",
-      "occultism:miner_marid_master",
-      "occultism:miner_marid_master",
-      "occultism:miner_marid_master",
-      "occultism:miner_marid_master",
-      "occultism:miner_marid_master",
-      "occultism:miner_marid_master",
-      "occultism:miner_marid_master"
+      { "item": "occultism:miner_marid_master", "metadata": 32767 },
+      { "item": "occultism:miner_marid_master", "metadata": 32767 },
+      { "item": "occultism:miner_marid_master", "metadata": 32767 },
+      { "item": "occultism:miner_marid_master", "metadata": 32767 },
+      { "item": "occultism:miner_marid_master", "metadata": 32767 },
+      { "item": "occultism:miner_marid_master", "metadata": 32767 },
+      { "item": "occultism:miner_marid_master", "metadata": 32767 },
+      { "item": "occultism:miner_marid_master", "metadata": 32767 }
     ],
     "pentacle_id": "occultism:contact_eldritch_spirit",
     "result": {

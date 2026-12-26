@@ -150,7 +150,12 @@ public final class ModConfig {
         @Config.Name("stabilizerTier5Slots")
         @Config.Comment("Additional slots provided by a Tier 5 storage stabilizer.")
         @Config.RangeInt(min = 0)
-        public int stabilizerTier5Slots = 1024;
+        public int stabilizerTier5Slots = 4096;
+
+        @Config.Name("stabilizedControllerStabilizers")
+        @Config.Comment("Built-in Tier 5 stabilizers in a stabilized controller. External stabilizers do not stack with them.")
+        @Config.RangeInt(min = 0)
+        public int stabilizedControllerStabilizers = 8;
 
         @Config.Name("controllerStackSize")
         @Config.Comment("Maximum number of items stored in one controller slot.")

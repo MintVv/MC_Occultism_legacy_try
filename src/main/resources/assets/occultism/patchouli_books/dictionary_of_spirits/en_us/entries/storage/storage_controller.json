@@ -24,7 +24,7 @@
     {
       "type": "text",
       "title": "Usage",
-      "text": "does not craft the result."
+      "text": "does not craft the result. Shift-click the result to craft a batch. Storage refills empty slots with matching ingredients. When the next output no longer fits in your inventory, crafting stops. The accessor saves the remaining grid."
     },
     {
       "type": "text",

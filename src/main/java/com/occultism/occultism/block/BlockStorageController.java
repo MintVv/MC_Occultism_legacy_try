@@ -5,7 +5,6 @@ import com.occultism.occultism.gui.ModGuiHandler;
 import com.occultism.occultism.item.ItemBlockStableWormhole;
 import com.occultism.occultism.item.ItemStorageRemote;
 import com.occultism.occultism.tileentity.TileEntityStorageController;
-import net.minecraft.block.material.Material;
 import net.minecraft.block.state.IBlockState;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.ItemStack;
@@ -17,11 +16,7 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.IBlockAccess;
 import net.minecraft.world.World;
 
-public class BlockStorageController extends BlockModelOnly {
-
-    public BlockStorageController() {
-        super(Material.ROCK);
-    }
+public class BlockStorageController extends BlockPortableStorage {
 
     @Override
     public boolean hasTileEntity(IBlockState state) {
@@ -80,11 +75,6 @@ public class BlockStorageController extends BlockModelOnly {
         return tile instanceof TileEntityStorageController
                 ? net.minecraft.inventory.Container.calcRedstoneFromInventory((TileEntityStorageController) tile)
                 : 0;
-    }
-
-    @Override
-    public void breakBlock(World worldIn, BlockPos pos, IBlockState state) {
-        super.breakBlock(worldIn, pos, state);
     }
 
     @Override

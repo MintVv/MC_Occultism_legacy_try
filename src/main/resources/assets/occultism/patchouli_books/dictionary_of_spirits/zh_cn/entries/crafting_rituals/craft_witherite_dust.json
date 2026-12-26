@@ -1,5 +1,5 @@
 {
-  "name": "Withertite Dust",
+  "name": "凋灵合金粉",
   "icon": "occultism:witherite_dust",
   "category": "crafting_rituals",
   "sortnum": 38,
@@ -13,7 +13,7 @@
     {
       "type": "text",
       "title": "",
-      "text": "Withertite dust is a powerful ingredient for dark rituals.$(br) It is crafted using the essence of the $(#AA00AA)Afrit$() and$(br) requires rare materials from the Nether.$(br)"
+      "text": "用已绑定的火灵之书启动火灵制作阵。狂猎中的凋灵骷髅有机会掉落头颅。召唤凋灵需要三颗头颅，记得为这场仪式另留一颗。每次可获得三份凋灵合金粉。"
     },
     {
       "type": "occultism:ritual",

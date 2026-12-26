@@ -43,6 +43,8 @@ class PatchouliBookPortTest {
     void bothLanguagesContainEverySelectedEntryAndCategory() throws Exception {
         JsonObject index = json(ASSETS.resolve("dictionary/modonomicon_index.json"));
         Set<String> expected = new HashSet<>();
+        assertEquals(9, index.getAsJsonArray("categories").size());
+        int indexPages = 0;
         for (JsonElement categoryElement : index.getAsJsonArray("categories")) {
             JsonObject category = categoryElement.getAsJsonObject();
             String id = category.get("id").getAsString();
@@ -51,8 +53,11 @@ class PatchouliBookPortTest {
             }
             for (JsonElement entry : category.getAsJsonArray("entries")) {
                 expected.add(id + "/" + entry.getAsJsonObject().get("id").getAsString() + ".json");
+                indexPages += entry.getAsJsonObject().getAsJsonArray("pages").size();
             }
         }
+        assertEquals(232, expected.size());
+        assertEquals(790, indexPages);
         for (String locale : new String[] {"en_us", "zh_cn"}) {
             Path root = BOOK.resolve(locale + "/entries");
             try (Stream<Path> paths = Files.walk(root)) {
@@ -149,6 +154,55 @@ class PatchouliBookPortTest {
     }
 
     @Test
+    void everyChalkShowsItsWorkbenchRecipeBeforePurification() throws Exception {
+        for (String locale : new String[] {"en_us", "zh_cn"}) {
+            var root = BOOK.resolve(locale + "/entries/pentacles");
+            try (var files = Files.newDirectoryStream(root, "*_chalk.json")) {
+                int colors = 0;
+                for (Path file : files) {
+                    var color = file.getFileName().toString().replace("_chalk.json", "");
+                    var output = "occultism:chalk_" + (color.equals("yellow") ? "gold" : color);
+                    var recipe = "occultism:chalk_" + color + "_impure";
+                    var pages = json(file).getAsJsonArray("pages");
+                    int crafted = 0, purified = 0;
+                    for (var element : pages) {
+                        var page = element.getAsJsonObject();
+                        if ("crafting".equals(page.get("type").getAsString()) && recipe.equals(page.get("recipe").getAsString())) {
+                            crafted++;
+                        }
+                        if ("occultism:spirit_fire".equals(page.get("type").getAsString()) && output.equals(page.get("output").getAsString())) {
+                            assertEquals(1, crafted, file.toString());
+                            purified++;
+                        }
+                    }
+                    assertEquals(1, crafted, file.toString());
+                    assertEquals(1, purified, file.toString());
+                    colors++;
+                }
+                assertEquals(16, colors, locale);
+            }
+        }
+    }
+
+    @Test
+    void blackChalkShowsCraftingBetweenTheAfritRitualAndPurification() throws Exception {
+        for (String locale : new String[] {"en_us", "zh_cn"}) {
+            var pages = json(BOOK.resolve(locale + "/entries/pentacles/black_chalk.json")).getAsJsonArray("pages");
+            var steps = new java.util.ArrayList<String>();
+            for (var element : pages) {
+                var page = element.getAsJsonObject();
+                switch (page.get("type").getAsString()) {
+                    case "occultism:ritual" -> steps.add(page.get("ritual").getAsString());
+                    case "crafting" -> steps.add(page.get("recipe").getAsString());
+                    case "occultism:spirit_fire" -> steps.add(page.get("output").getAsString());
+                }
+            }
+            assertEquals(java.util.List.of("craft_witherite_dust", "occultism:chalk_black_impure", "occultism:chalk_black"),
+                    steps, locale);
+        }
+    }
+
+    @Test
     void tierZeroStabilizersHaveTheUpstreamPedestalConversion() throws Exception {
         for (String suffix : new String[] {"", "_dark"}) {
             JsonObject recipe = json(ASSETS.resolve("recipes/storage_stabilizer_tier0" + suffix + ".json"));
@@ -159,6 +213,25 @@ class PatchouliBookPortTest {
                     recipe.getAsJsonArray("ingredients").get(0).getAsJsonObject().get("item").getAsString());
             assertEquals("occultism:storage_stabilizer_tier0" + suffix,
                     recipe.getAsJsonObject("result").get("item").getAsString());
+        }
+    }
+
+    @Test
+    void bothStorageChaptersUseLocalStabilizerCapacity() throws Exception {
+        var config = new com.occultism.occultism.config.ModConfig.StorageSettings();
+        int[] slots = {0, config.stabilizerTier1Slots, config.stabilizerTier2Slots, config.stabilizerTier3Slots,
+                config.stabilizerTier4Slots, config.stabilizerTier5Slots};
+        for (String locale : new String[] {"en_us", "zh_cn"}) {
+            for (String chapter : new String[] {"storage", "crafting_rituals"}) {
+                var root = BOOK.resolve(locale + "/entries/" + chapter);
+                for (int tier = 1; tier <= 5; tier++) {
+                    var file = root.resolve((tier == 5 ? "" : "craft_") + "stabilizer_tier" + tier + ".json");
+                    assertTrue(json(file).getAsJsonArray("pages").toString().contains("$(bold)" + slots[tier] + "$()"), file.toString());
+                }
+                var file = root.resolve("craft_stabilized_storage.json");
+                int total = config.controllerBaseSlots + config.stabilizedControllerStabilizers * slots[5];
+                assertTrue(json(file).getAsJsonArray("pages").toString().contains("$(bold)" + total + "$()"), file.toString());
+            }
         }
     }
 

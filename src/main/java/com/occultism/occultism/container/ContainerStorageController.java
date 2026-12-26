@@ -55,7 +55,6 @@ public class ContainerStorageController extends Container {
     private final int remoteSlot;
     private final ItemStack openedStorageRemote;
     private final TileEntityStableWormhole stableWormhole;
-    private final int storageSize;
     private int storageRows;
     private int storageScrollRow;
     private List<ItemStack> clientStorageSnapshot = new ArrayList<>();
@@ -104,17 +103,21 @@ public class ContainerStorageController extends Container {
         this.remoteSlot = remoteItemAccess && remoteSlot < 0 ? this.findStorageRemoteSlot() : remoteSlot;
         this.openedStorageRemote = this.getStorageRemoteInSlot(this.remoteSlot);
         this.stableWormhole = stableWormhole;
-        this.storageSize = storageController.getStorageSlotCount();
         this.craftMatrix = new InventoryCrafting(this, 3, 3);
         this.craftResult = new InventoryCraftResult();
-        this.orderInventory = new InventoryBasic("occultism.storage_controller.order", false, 1);
+        this.orderInventory = new InventoryBasic("occultism.storage_controller.order", false, 1) {
+            @Override public int getInventoryStackLimit() {
+                // Restore legacy oversized orders intact; StorageOrderSlot limits new deposits.
+                return Integer.MAX_VALUE;
+            }
+        };
         this.currentRecipe = null;
         this.recipeLocked = false;
         this.storageRows = 1;
         this.storageScrollRow = 0;
         this.clientStorageSnapshotSet = false;
         this.clientUsedSlots = 0;
-        this.clientMaxSlots = this.storageSize;
+        this.clientMaxSlots = storageController.getStorageSlotCount();
         this.playerInventoryStart = 11;
         this.playerHotbarStart = this.playerInventoryStart + 27;
         this.playerSlotEnd = this.playerHotbarStart + 9;
@@ -251,7 +254,7 @@ public class ContainerStorageController extends Container {
     }
 
     public int getStorageSize() {
-        return this.storageSize;
+        return this.clientStorageSnapshotSet ? this.clientMaxSlots : this.storageController.getStorageSlotCount();
     }
 
     public int getStorageRows() {
@@ -829,20 +832,12 @@ public class ContainerStorageController extends Container {
             this.updateCraftingResult();
             return ItemStack.EMPTY;
         }
-        ItemStack result = this.craftOne(player);
-        return result.isEmpty() ? ItemStack.EMPTY : result;
+        return this.craftOne(player, expected);
     }
 
-    /** Performs one recipe operation and refills empty matrix slots from storage. */
-    private ItemStack craftOne(EntityPlayer player) {
+    /** Consumes the checked recipe once and refills empty matrix slots from storage. */
+    private ItemStack craftOne(EntityPlayer player, ItemStack result) {
         IRecipe recipe = this.currentRecipe;
-        if (recipe == null || !recipe.matches(this.craftMatrix, this.storageController.getWorld())) {
-            return ItemStack.EMPTY;
-        }
-        ItemStack result = recipe.getCraftingResult(this.craftMatrix);
-        if (result == null || result.isEmpty()) {
-            return ItemStack.EMPTY;
-        }
         List<ItemStack> templates = new ArrayList<>(9);
         for (int i = 0; i < 9; i++) {
             templates.add(this.craftMatrix.getStackInSlot(i).copy());
@@ -929,10 +924,11 @@ public class ContainerStorageController extends Container {
     }
 
     private void craftShift(EntityPlayer player) {
-        if (player == null || this.storageController.getWorld() == null || this.storageController.getWorld().isRemote) {
+        if (this.recipeLocked || player == null || this.storageController.getWorld() == null
+                || this.storageController.getWorld().isRemote) {
             return;
         }
-        List<ItemStack> crafted = new ArrayList<>();
+        var inventory = new net.minecraftforge.items.wrapper.PlayerMainInvWrapper(this.playerInventory);
         boolean previousRecipeLock = this.recipeLocked;
         this.recipeLocked = true;
         try {
@@ -941,40 +937,21 @@ public class ContainerStorageController extends Container {
             int resultLimit = Math.max(resultUnitCount, initialOutput.getMaxStackSize());
             int count = 0;
             while (count + resultUnitCount <= resultLimit && this.currentRecipe != null) {
-                ItemStack output = this.craftResult.getStackInSlot(0);
-                if (output.isEmpty() || output.getCount() != resultUnitCount
-                        || !ItemStack.areItemsEqual(initialOutput, output)
-                        || !ItemStack.areItemStackTagsEqual(initialOutput, output)) {
+                if (!this.currentRecipe.matches(this.craftMatrix, this.storageController.getWorld())) {
                     break;
                 }
-                ItemStack simulated = output.copy();
-                if (!net.minecraftforge.items.ItemHandlerHelper.insertItemStacked(
-                        new net.minecraftforge.items.wrapper.PlayerMainInvWrapper(this.playerInventory), simulated,
-                        true).isEmpty()) {
+                ItemStack output = this.currentRecipe.getCraftingResult(this.craftMatrix);
+                if (output == null || output.isEmpty() || !ItemStack.areItemStacksEqual(initialOutput, output)
+                        || !net.minecraftforge.items.ItemHandlerHelper.insertItemStacked(inventory, output.copy(), true).isEmpty()) {
                     break;
                 }
-                ItemStack made = this.craftOne(player);
-                if (made.isEmpty()) {
-                    break;
-                }
-                crafted.add(made);
+                ItemStack made = this.craftOne(player, output);
                 count += made.getCount();
-            }
-            ItemStack finalResult = ItemStack.EMPTY;
-            for (ItemStack made : crafted) {
-                if (finalResult.isEmpty()) {
-                    finalResult = made.copy();
-                    continue;
+                ItemStack overflow = net.minecraftforge.items.ItemHandlerHelper.insertItemStacked(inventory, made, false);
+                if (!overflow.isEmpty()) {
+                    this.returnStackSafely(player, overflow);
+                    break;
                 }
-                if (ItemStack.areItemsEqual(finalResult, made)
-                        && ItemStack.areItemStackTagsEqual(finalResult, made)) {
-                    finalResult.grow(made.getCount());
-                } else {
-                    this.returnStackSafely(player, made);
-                }
-            }
-            if (!finalResult.isEmpty()) {
-                net.minecraftforge.items.ItemHandlerHelper.giveItemToPlayer(player, finalResult);
             }
         } finally {
             this.recipeLocked = previousRecipeLock;

@@ -13,12 +13,7 @@
     {
       "type": "text",
       "title": "",
-      "text": "This improved stabilizer is inhabited by a $(#AA00AA)Djinni$() that supports the dimensional matrix$(br) in keeping the storage dimension stable, thus allowing to store more items.$(br2)By default each Tier 2 Stabilizer adds $(bold)128$() item $()"
-    },
-    {
-      "type": "text",
-      "title": "",
-      "text": "types and 1024000 items storage capacity.$(br)"
+      "text": "Upgrade Tier 1 with a silver block, a ghast tear and two Spirit Attuned Gems in the Djinni crafting pentacle. Tier 2 adds $(bold)512$() storage slots by default."
     },
     {
       "type": "occultism:ritual",

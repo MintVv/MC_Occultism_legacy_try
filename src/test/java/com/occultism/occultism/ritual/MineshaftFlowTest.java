@@ -347,6 +347,30 @@ class MineshaftFlowTest {
     }
 
     @Test
+    void controllerReservesTheWholeBatchAcrossTheSuperStackBoundary() {
+        deterministic(ModItems.MINER_ANCIENT_ELDRITCH, new ItemStack(Items.DIAMOND));
+        var controller = new com.occultism.occultism.tileentity.TileEntityStorageController();
+        controller.setWorld(world);
+        controller.setPos(SHAFT_POS.down(2));
+        world.tiles.put(controller.getPos(), controller);
+        world.states.put(controller.getPos(), ModBlocks.STORAGE_CONTROLLER.getDefaultState());
+        world.states.put(SHAFT_POS.down(), ModBlocks.DIMENSIONAL_EXTRACTOR.getDefaultState());
+        controller.setStorageSlotCount(1);
+        controller.insertIntoStorage(new ItemStack(Items.DIAMOND, 1016), false);
+        fillOutputs();
+        var miner = new ItemStack(ModItems.MINER_ANCIENT_ELDRITCH);
+        shaft.setInventorySlotContents(0, miner);
+        tick(16);
+        assertEquals(1016, controller.getStackInSlot(0).getCount());
+        assertEquals(0, miner.getItemDamage());
+        controller.decrStackSize(0, 1);
+        tick(15);
+        assertEquals(1024, controller.getStackInSlot(0).getCount());
+        assertEquals(1, miner.getItemDamage());
+        assertTrue(world.drops.isEmpty());
+    }
+
+    @Test
     void eachRegisteredMinerTierUsesItsOwnShippedOutputTable() {
         for (Item item : List.of(ModItems.MINER_FOLIOT_UNSPECIALIZED, ModItems.MINER_DJINNI_ORES,
                 ModItems.MINER_AFRIT_DEEPS, ModItems.MINER_MARID_MASTER, ModItems.MINER_ANCIENT_ELDRITCH)) {

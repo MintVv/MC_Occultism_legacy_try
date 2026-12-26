@@ -13,12 +13,7 @@
     {
       "type": "text",
       "title": "",
-      "text": "This highly advanced storage stabilizer is inhabited by a $(#AA00AA)Marid$() that supports the dimensional matrix$(br) in keeping the storage dimension stable, thus allowing to store more items.$(br2)By default each Tier 4 Stabilizer $()"
-    },
-    {
-      "type": "text",
-      "title": "",
-      "text": "adds $(bold)512$() item types and 4098000 items storage capacity.$(br)"
+      "text": "Upgrade Tier 3 in the Marid crafting pentacle with an Iesnium block, a beacon, two Spirit Attuned Crystals and Marid Essence. Tier 4 adds $(bold)2048$() storage slots by default."
     },
     {
       "type": "occultism:ritual",

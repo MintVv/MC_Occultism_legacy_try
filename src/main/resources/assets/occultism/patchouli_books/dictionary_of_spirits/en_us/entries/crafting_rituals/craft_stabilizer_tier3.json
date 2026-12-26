@@ -13,12 +13,7 @@
     {
       "type": "text",
       "title": "",
-      "text": "This advanced stabilizer is inhabited by a $(#AA00AA)Afrit$() that supports the dimensional matrix$(br) in keeping the storage dimension stable, thus allowing to store more items.$(br2)By default each Tier 3 Stabilizer adds $(bold)256$() item $()"
-    },
-    {
-      "type": "text",
-      "title": "",
-      "text": "types and 2048000 items storage capacity.$(br)"
+      "text": "Upgrade Tier 2 with a gold block, a Totem of Undying, a Spirit Attuned Crystal and Afrit Essence in the Afrit crafting pentacle. Tier 3 adds $(bold)1024$() storage slots by default."
     },
     {
       "type": "occultism:ritual",

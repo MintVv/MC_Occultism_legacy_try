@@ -33,14 +33,14 @@
       "text": "To obtain the $(item)Cursed Honey$() for $(item)Orange Chalk$() you need to$(br) $(l:possession_rituals/possess_bee)summon and kill a Possessed Bee$(/l)$(br)"
     },
     {
+      "type": "crafting",
+      "recipe": "occultism:chalk_orange_impure",
+      "text": ""
+    },
+    {
       "type": "occultism:spirit_fire",
       "output": "occultism:chalk_orange",
       "anchor": "recipe"
-    },
-    {
-      "type": "crafting",
-      "recipe": "occultism:chalk_orange_impure",
-      "text": "Recipe."
     }
   ]
 }

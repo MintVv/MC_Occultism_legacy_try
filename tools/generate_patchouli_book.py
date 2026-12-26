@@ -250,11 +250,13 @@ def generate(check=False):
                 "icon": icon(category["icon"]), "sortnum": category.get("sort_number", 0)}}
             for order, entry in enumerate(category["entries"]):
                 pages = [p for source in entry["pages"] for p in convert_page(source, lang, entries)]
+                if category_id == "pentacles" and entry["id"].endswith("_chalk"):
+                    color = entry["id"].removesuffix("_chalk")
+                    recipe = f"occultism:chalk_{color}_impure"
+                    if not any(page.get("recipe") == recipe for page in pages):
+                        fire = next(i for i, page in enumerate(pages) if page["type"] == "occultism:spirit_fire")
+                        pages.insert(fire, {"type": "crafting", "recipe": recipe, "text": ""})
                 compatibility_recipes = {
-                    ("pentacles", "red_chalk"): ["chalk_red_impure"],
-                    ("pentacles", "orange_chalk"): ["chalk_orange_impure"],
-                    ("pentacles", "cyan_chalk"): ["chalk_cyan_impure"],
-                    ("pentacles", "blue_chalk"): ["chalk_blue_impure"],
                     ("possession_rituals", "possess_hoglin"): ["netherite_scrap_dust", "netherite_dust"],
                     ("crafting_rituals", "misc_budding_amethyst"): ["amethyst_block"],
                 }

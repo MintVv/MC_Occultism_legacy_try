@@ -7,7 +7,7 @@
     {
       "type": "text",
       "title": "罗纳扎通灵术",
-      "text": "$(bold)目的$()：接触$(#AA00AA)诡奇$()$(br2)这个奇特的五芒星阵运用了禁忌的知识，汇聚了来自远古传统的仪式器具。$(br)其所能达成的力量层级，几乎篡改了寻常现实的法则。$(br)",
+      "text": "$(bold)目的$()：接触$(#AA00AA)诡奇$()。$(br)以黄金碗为中心，按投影画出 144 格符文。备好$(l:pentacles/cyan_chalk)青色$(/l)和$(l:pentacles/brown_chalk)棕色$(/l)各 36 格、$(l:pentacles/magenta_chalk)品红色$(/l) 24 格、$(l:pentacles/light_blue_chalk)淡蓝色$(/l)、$(l:pentacles/green_chalk)绿色$(/l)和$(l:pentacles/pink_chalk)粉红色$(/l)各 16 格的粉笔耐久。",
       "anchor": "intro"
     },
     {

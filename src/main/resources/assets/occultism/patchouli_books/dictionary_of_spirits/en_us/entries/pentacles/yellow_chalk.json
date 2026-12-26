@@ -22,6 +22,11 @@
       "text": "Possessions are a variation of summoning, caused by a transformation in geometry and$(br) the addition of yellow glyphs, allowing spirits to manifest in bodies (material prisons)$(br)  different from their usual ones.$(br)"
     },
     {
+      "type": "crafting",
+      "recipe": "occultism:chalk_yellow_impure",
+      "text": ""
+    },
+    {
       "type": "occultism:spirit_fire",
       "output": "occultism:chalk_gold",
       "anchor": "recipe"

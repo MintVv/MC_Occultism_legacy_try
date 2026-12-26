@@ -33,14 +33,14 @@
       "text": "要获得用来制作$(item)红色粉笔$()的$(#AA00AA)火灵$()灵髓，你需要$(l:summoning_rituals/afrit_essence)召唤并击杀一只未受缚的火灵$(/l)。$(br)"
     },
     {
+      "type": "crafting",
+      "recipe": "occultism:chalk_red_impure",
+      "text": ""
+    },
+    {
       "type": "occultism:spirit_fire",
       "output": "occultism:chalk_red",
       "anchor": "recipe"
-    },
-    {
-      "type": "crafting",
-      "recipe": "occultism:chalk_red_impure",
-      "text": "配方。"
     }
   ]
 }

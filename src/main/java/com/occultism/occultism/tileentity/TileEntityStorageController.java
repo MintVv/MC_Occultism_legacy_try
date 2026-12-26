@@ -1153,16 +1153,25 @@ public class TileEntityStorageController extends TileEntity
         this.markDirty();
     }
 
-    /** Recomputes capacity from the six unobstructed rays above this controller. */
+    private boolean isStabilized() {
+        Block block = this.world.getBlockState(this.pos).getBlock();
+        return block == ModBlocks.STORAGE_CONTROLLER_STABILIZED || block == ModBlocks.STORAGE_CONTROLLER_STABILIZED_DARK;
+    }
+
+    /** Stabilized variants use built-in capacity; ordinary controllers scan the six matrix rays. */
     public void updateStabilizers() {
-        if (this.world == null || this.pos == null) {
+        if (this.world == null || this.pos == null || !this.world.isBlockLoaded(this.pos)) {
             return;
         }
-        int slots = configuredBaseSlotCount();
-        for (BlockPos stabilizer : this.findValidStabilizers()) {
-            slots += getSlotsForStabilizerBlock(this.world.getBlockState(stabilizer).getBlock());
+        long slots = configuredBaseSlotCount();
+        if (this.isStabilized()) {
+            slots += (long) ModConfig.STORAGE.stabilizedControllerStabilizers * ModConfig.STORAGE.stabilizerTier5Slots;
+        } else {
+            for (BlockPos stabilizer : this.findValidStabilizers()) {
+                slots += getSlotsForStabilizerBlock(this.world.getBlockState(stabilizer).getBlock());
+            }
         }
-        this.setStorageSlotCount(slots);
+        this.setStorageSlotCount((int) Math.min(slots, MessageUpdateStacks.MAX_STACK_ENTRIES));
     }
 
     /**
@@ -1170,7 +1179,7 @@ public class TileEntityStorageController extends TileEntity
      * above the controller. A non-air block before the stabilizer blocks the ray.
      */
     public List<BlockPos> findValidStabilizers() {
-        if (this.world == null || this.pos == null) {
+        if (this.world == null || this.pos == null || !this.world.isBlockLoaded(this.pos) || this.isStabilized()) {
             return Collections.emptyList();
         }
         Set<BlockPos> result = new LinkedHashSet<>();

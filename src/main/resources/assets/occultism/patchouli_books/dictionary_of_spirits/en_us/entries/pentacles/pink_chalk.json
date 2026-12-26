@@ -38,6 +38,11 @@
       "text": "To obtain the $(item)Demonic Meat$() for $(item)Pink Chalk$() you need to$(br) $(l:possession_rituals/possess_zombie_piglin)summon and kill a Possessed Zombified Piglin$(/l)$(br)"
     },
     {
+      "type": "crafting",
+      "recipe": "occultism:chalk_pink_impure",
+      "text": ""
+    },
+    {
       "type": "occultism:spirit_fire",
       "output": "occultism:chalk_pink",
       "anchor": "recipe"

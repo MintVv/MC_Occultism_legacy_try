@@ -825,7 +825,6 @@ public class TileEntitySacrificialBowl extends TileEntity implements ITickable {
             result.setTagInfo("BlockEntityTag", this.stack.getSubCompound("BlockEntityTag").copy());
         }
         this.applySatchelUpgradeResultData(definition, result);
-        this.applyStorageControllerUpgradeResultData(definition, result);
     }
 
     private void applySatchelUpgradeResultData(RitualDefinition definition, ItemStack result) {
@@ -840,24 +839,12 @@ public class TileEntitySacrificialBowl extends TileEntity implements ITickable {
         result.setTagCompound(sourceSatchel.getTagCompound().copy());
     }
 
-    private void applyStorageControllerUpgradeResultData(RitualDefinition definition, ItemStack result) {
-        net.minecraft.item.Item sourceItem = ItemStack.EMPTY.getItem();
-        if ("misc_stabilized_storage".equals(definition.getId())
-                && result.getItem() == net.minecraft.item.Item.getItemFromBlock(ModBlocks.STORAGE_CONTROLLER_STABILIZED)) {
-            sourceItem = net.minecraft.item.Item.getItemFromBlock(ModBlocks.STORAGE_CONTROLLER);
-        } else if ("misc_stabilized_storage_dark".equals(definition.getId())
-                && result.getItem() == net.minecraft.item.Item.getItemFromBlock(ModBlocks.STORAGE_CONTROLLER_STABILIZED_DARK)) {
-            sourceItem = net.minecraft.item.Item.getItemFromBlock(ModBlocks.STORAGE_CONTROLLER_DARK);
-        }
-        if (sourceItem == ItemStack.EMPTY.getItem()) {
-            return;
-        }
-
-        ItemStack sourceController = this.findNearbyStack(sourceItem);
-        if (sourceController.isEmpty() || sourceController.getTagCompound() == null) {
-            return;
-        }
-        result.setTagCompound(sourceController.getTagCompound().copy());
+    private boolean isStorageUpgrade(RitualDefinition definition) {
+        return switch (definition.getId()) {
+            case "misc_stabilized_storage" -> this.ritualResult.getItem() == Item.getItemFromBlock(ModBlocks.STORAGE_CONTROLLER_STABILIZED);
+            case "misc_stabilized_storage_dark" -> this.ritualResult.getItem() == Item.getItemFromBlock(ModBlocks.STORAGE_CONTROLLER_STABILIZED_DARK);
+            default -> false;
+        };
     }
 
     private ItemStack findNearbyStack(net.minecraft.item.Item item) {
@@ -992,6 +979,10 @@ public class TileEntitySacrificialBowl extends TileEntity implements ITickable {
             if (!ingredient.matches(bowlStack)) {
                 return false;
             }
+            if (this.isStorageUpgrade(definition) && (bowlStack.getItem() == Item.getItemFromBlock(ModBlocks.STORAGE_CONTROLLER)
+                    || bowlStack.getItem() == Item.getItemFromBlock(ModBlocks.STORAGE_CONTROLLER_DARK))) {
+                this.ritualResult.setTagCompound(bowlStack.hasTagCompound() ? bowlStack.getTagCompound().copy() : null);
+            }
             ingredient.consume(bowlStack);
             bowl.setStack(bowlStack.isEmpty() ? ItemStack.EMPTY : bowlStack);
             this.consumedAdditionalIngredients++;
@@ -1008,6 +999,10 @@ public class TileEntitySacrificialBowl extends TileEntity implements ITickable {
         }
         if (ingredientCount == 0) {
             return 0;
+        }
+        // Keep the inventory-bearing controller in its bowl until the upgrade can be delivered.
+        if (this.isStorageUpgrade(definition)) {
+            return this.consumedAdditionalIngredients;
         }
         int interval = Math.max(1, this.ritualDuration / (ingredientCount + 1));
         return Math.min(ingredientCount, this.ritualProgress / interval);

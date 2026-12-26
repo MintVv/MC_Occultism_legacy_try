@@ -6,6 +6,7 @@ import com.occultism.occultism.api.common.blockentity.IStorageController;
 import com.occultism.occultism.api.common.blockentity.IStorageControllerProxy;
 import com.occultism.occultism.api.common.data.GlobalBlockPos;
 import com.occultism.occultism.block.BlockStableWormhole;
+import com.occultism.occultism.util.LinkedStorageHandler;
 
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
@@ -49,14 +50,21 @@ public class TileEntityStableWormhole extends TileEntity implements IStorageCont
                 && this.linkedDimension == targetWorld.provider.getDimension();
     }
 
+    @Nullable
+    protected World resolveTargetWorld() {
+        return this.world.provider.getDimension() == this.linkedDimension ? this.world : DimensionManager.getWorld(this.linkedDimension);
+    }
+
     /** Resolves the linked controller without loading a missing dimension or chunk. */
     @Nullable
     private TileEntityStorageController getLinkedController() {
-        if (this.world == null || this.linkedControllerPos == null) {
+        if (this.world == null || this.linkedControllerPos == null || this.isInvalid()
+                || !this.world.isBlockLoaded(this.pos) || this.world.getTileEntity(this.pos) != this) {
             return null;
         }
-        World targetWorld = DimensionManager.getWorld(this.linkedDimension);
-        if (targetWorld == null || !targetWorld.isBlockLoaded(this.linkedControllerPos)) {
+        World targetWorld = this.resolveTargetWorld();
+        if (targetWorld == null || targetWorld.provider.getDimension() != this.linkedDimension
+                || !targetWorld.isBlockLoaded(this.linkedControllerPos)) {
             return null;
         }
         TileEntity tile = targetWorld.getTileEntity(this.linkedControllerPos);
@@ -113,12 +121,11 @@ public class TileEntityStableWormhole extends TileEntity implements IStorageCont
 
     @Override
     @Nullable
+    @SuppressWarnings("unchecked")
     public <T> T getCapability(Capability<T> capability, @Nullable EnumFacing facing) {
         if (capability == CapabilityItemHandler.ITEM_HANDLER_CAPABILITY) {
             TileEntityStorageController controller = this.getLinkedController();
-            if (controller != null) {
-                return controller.getCapability(capability, facing);
-            }
+            return controller == null ? null : (T) new LinkedStorageHandler(this, controller);
         }
         return super.getCapability(capability, facing);
     }
@@ -232,6 +239,10 @@ public class TileEntityStableWormhole extends TileEntity implements IStorageCont
                     new GlobalBlockPos(this.linkedControllerPos, this.linkedDimension).serializeNBT());
         } else {
             compound.removeTag(TAG_LINKED_STORAGE_POSITION);
+            compound.removeTag(TAG_CONTROLLER_X);
+            compound.removeTag(TAG_CONTROLLER_Y);
+            compound.removeTag(TAG_CONTROLLER_Z);
+            compound.removeTag(TAG_CONTROLLER_DIMENSION);
         }
         return compound;
     }

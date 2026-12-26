@@ -27,14 +27,14 @@
       "text": "$(br)"
     },
     {
+      "type": "crafting",
+      "recipe": "occultism:chalk_cyan_impure",
+      "text": ""
+    },
+    {
       "type": "occultism:spirit_fire",
       "output": "occultism:chalk_cyan",
       "anchor": "recipe"
-    },
-    {
-      "type": "crafting",
-      "recipe": "occultism:chalk_cyan_impure",
-      "text": "Recipe."
     }
   ]
 }

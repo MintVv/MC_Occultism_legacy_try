@@ -33,6 +33,11 @@
       "text": "To obtain the $(item)Cruelty Essence$() for $(item)Brown Chalk$() you need to$(br) $(l:possession_rituals/possess_goat)summon and kill a Mercy Goat$(/l)$(br)"
     },
     {
+      "type": "crafting",
+      "recipe": "occultism:chalk_brown_impure",
+      "text": ""
+    },
+    {
       "type": "occultism:spirit_fire",
       "output": "occultism:chalk_brown",
       "anchor": "recipe"

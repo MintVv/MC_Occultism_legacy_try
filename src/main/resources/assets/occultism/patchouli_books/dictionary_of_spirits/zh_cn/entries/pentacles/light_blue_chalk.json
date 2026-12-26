@@ -22,6 +22,11 @@
       "text": "尽管主要由冰制成，但其中的魔法力量使其不会融化。$(br)"
     },
     {
+      "type": "crafting",
+      "recipe": "occultism:chalk_light_blue_impure",
+      "text": ""
+    },
+    {
       "type": "occultism:spirit_fire",
       "output": "occultism:chalk_light_blue",
       "anchor": "recipe"

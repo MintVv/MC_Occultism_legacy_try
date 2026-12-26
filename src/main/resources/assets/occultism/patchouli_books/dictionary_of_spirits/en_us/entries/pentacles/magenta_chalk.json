@@ -7,7 +7,7 @@
     {
       "type": "text",
       "title": "Ender Energy",
-      "text": "All the power of a dragon in a single chalk: this is the marvel of the purple chalk.$(br) The relationship between spirits and dragons is unclear, but there may definitely be connections.$(br)",
+      "text": "All the power of a dragon in a single chalk: this is the marvel of Magenta Chalk.$(br) The relationship between spirits and dragons is unclear, but there may definitely be connections.$(br)",
       "anchor": "lore"
     },
     {
@@ -25,6 +25,11 @@
       "type": "occultism:ritual",
       "ritual": "craft_dragonyst_dust",
       "anchor": "ritual"
+    },
+    {
+      "type": "crafting",
+      "recipe": "occultism:chalk_magenta_impure",
+      "text": ""
     },
     {
       "type": "occultism:spirit_fire",

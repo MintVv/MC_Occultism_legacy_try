@@ -47,6 +47,22 @@ class StorageStacksNetworkContractTest {
     }
 
     @Test
+    void decodingAnotherSnapshotReplacesPreviouslyReadStacks() {
+        MessageUpdateStacks decoded = new MessageUpdateStacks();
+        for (int count : new int[] {128, 1024, 33685504}) {
+            ByteBuf buffer = Unpooled.buffer();
+            try {
+                new MessageUpdateStacks(List.of(new ItemStack(Items.DIAMOND, count)), 1, 32896).toBytes(buffer);
+                decoded.fromBytes(buffer);
+                assertEquals(count, decoded.getStacks().getFirst().getCount());
+                assertEquals(32896, decoded.getMaxSlots());
+            } finally {
+                buffer.release();
+            }
+        }
+    }
+
+    @Test
     void malformedCompressedLengthIsRejectedBeforeAllocation() {
         ByteBuf buffer = Unpooled.buffer();
         try {

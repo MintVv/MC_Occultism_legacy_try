@@ -7,13 +7,8 @@
     {
       "type": "text",
       "title": "Ronazas Contact",
-      "text": "$(bold)Purpose:$() Contact $(#AA00AA)Eldritch$()$(br2)This strange pentacle uses forbidden knowledge, bringing together paraphernalia from ancient traditions.$(br)The level of power that can be achieved almost cheats the common reality.$()",
+      "text": "$(bold)Purpose:$() Contact the $(#AA00AA)Eldritch$().$(br)Draw 144 glyphs around the golden bowl. Allow 36 uses each of $(l:pentacles/cyan_chalk)Cyan$(/l) and $(l:pentacles/brown_chalk)Brown$(/l), 24 of $(l:pentacles/magenta_chalk)Magenta$(/l), and 16 each of $(l:pentacles/light_blue_chalk)Light Blue$(/l), $(l:pentacles/green_chalk)Green$(/l) and $(l:pentacles/pink_chalk)Pink$(/l) Chalk.",
       "anchor": "intro"
-    },
-    {
-      "type": "text",
-      "title": "Ronazas Contact",
-      "text": "$(br)"
     },
     {
       "type": "multiblock",

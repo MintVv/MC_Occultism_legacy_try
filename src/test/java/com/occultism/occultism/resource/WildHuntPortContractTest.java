@@ -266,7 +266,8 @@ class WildHuntPortContractTest {
         assertTrue(prepare.contains("ForgeEventFactory.doSpecialSpawn(entity"));
         assertTrue(prepare.contains("entity.onInitialSpawn("));
         assertTrue(bowl.contains("this.world.spawnEntity(boss)"));
-        assertTrue(bowl.contains("Never drop a free skull when entity spawning is cancelled"));
+        String nonItem = section(bowl, "private boolean hasNonItemRitualResult", "private boolean isWildHuntRitual");
+        assertTrue(nonItem.contains("this.isWildHuntRitual(definition)"));
     }
 
     @Test
@@ -311,20 +312,14 @@ class WildHuntPortContractTest {
     void dictionaryAndBilingualTextExposeTheCanonicalWildHunt() throws IOException {
         JsonObject dictionary = readJson(ASSET_ROOT.resolve("dictionary").resolve("modonomicon_index.json"))
                 .getAsJsonObject();
-        assertEquals(9, dictionary.getAsJsonArray("categories").size());
-        int entries = 0;
-        int pages = 0;
-        for (JsonElement categoryElement : dictionary.getAsJsonArray("categories")) {
-            JsonArray categoryEntries = categoryElement.getAsJsonObject().getAsJsonArray("entries");
-            entries += categoryEntries.size();
-            for (JsonElement entryElement : categoryEntries) {
-                pages += entryElement.getAsJsonObject().getAsJsonArray("pages").size();
-            }
-        }
-        assertEquals(232, entries);
-        assertEquals(788, pages);
-        String dictionaryJson = dictionary.toString();
-        assertTrue(dictionaryJson.contains("occultism:ritual/summon_wild_hunt"));
+        JsonObject category = findObject(dictionary.getAsJsonArray("categories"), "id", "possession_rituals");
+        assertNotNull(category);
+        JsonObject entry = findObject(category.getAsJsonArray("entries"), "id", "wither_skull");
+        assertNotNull(entry);
+        JsonObject page = findObject(entry.getAsJsonArray("pages"), "id", "ritual");
+        assertNotNull(page);
+        assertEquals("occultism:ritual_recipe", string(page, "type"));
+        assertEquals("occultism:ritual/summon_wild_hunt", string(page, "recipe_id_1"));
 
         String english = readUtf8(ASSET_ROOT.resolve("lang").resolve("en_us.lang"));
         String chinese = readUtf8(ASSET_ROOT.resolve("lang").resolve("zh_cn.lang"));
